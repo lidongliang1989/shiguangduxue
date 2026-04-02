@@ -1,0 +1,59 @@
+<view class="main-screen">
+  <image class="global-wallpaper" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/bg_texture.png" mode="aspectFill"></image>
+
+  <view class="safe-area-layout" wx:if="{{hasChecked}}">
+    <view class="tutor-header-hand ani-float">
+      <text class="t-title">拾光督学</text>
+      <text class="t-subtitle">让陪伴更有温度 ✨</text>
+    </view>
+
+    <view class="role-grid">
+      <view wx:for="{{roleList}}" wx:key="id" class="role-sticker {{item.id}}" bindtap="handleRoleClick" data-role="{{item.id}}" hover-class="btn-press">
+        <view class="sticker-tag {{item.theme}}">{{item.id.toUpperCase()}}</view>
+        <view class="sticker-body">
+          <text class="role-emoji">{{item.icon}}</text>
+          <view class="role-info">
+            <text class="role-name">{{item.name}}</text>
+            <text class="role-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 1. 老师分流 -->
+  <view class="modal-mask" wx:if="{{showTeacherHub}}" bindtap="setData({showTeacherHub:false})">
+    <view class="hub-card tiny-card ani-float" catchtap="stopBubble">
+      <view class="pop-seal blue">TEACHER</view>
+      <text class="hub-title">👩‍🏫 教师工作台</text>
+      <view class="hub-btn-row">
+        <view class="h-btn blue" bindtap="goBind" data-role="teacher" data-mode="create">创建新班级</view>
+        <view class="h-btn white" bindtap="goBind" data-role="teacher" data-mode="join">加入现有班级</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2. 家长分流 -->
+  <view class="modal-mask" wx:if="{{showParentHub}}" bindtap="setData({showParentHub:false})">
+    <view class="hub-card tiny-card ani-float" catchtap="stopBubble">
+      <view class="pop-seal red">PARENT</view>
+      <text class="hub-title">🏠 家庭督学模式</text>
+      <view class="hub-btn-row">
+        <view class="h-btn red" bindtap="goBind" data-role="parent" data-mode="create">创建新家庭</view>
+        <view class="h-btn white" bindtap="goBind" data-role="parent" data-mode="join">加入现有家庭</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 3. 学生分流 -->
+  <view class="modal-mask" wx:if="{{showStudentHub}}" bindtap="setData({showStudentHub:false})">
+    <view class="hub-card tiny-card ani-float" catchtap="stopBubble">
+      <view class="pop-seal green">STUDENT</view>
+      <text class="hub-title">🎒 开启学生模式</text>
+      <view class="hub-btn-row">
+        <view class="h-btn red" bindtap="goBind" data-role="student" data-type="family">🏡 加入家庭</view>
+        <view class="h-btn blue" bindtap="goBind" data-role="student" data-type="class">🏫 加入班级</view>
+      </view>
+    </view>
+  </view>
+</view>

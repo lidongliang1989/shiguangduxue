@@ -1,0 +1,143 @@
+<view class="main-screen">
+  <!-- 1. 全量背景 -->
+  <image class="global-wallpaper" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/bg_texture.png" mode="aspectFill"></image>
+
+  <view class="safe-area-layout">
+    
+    <!-- 💡 2. 班级选择器 (核心新增)
+    <view class="compact-white flex-between" style="margin-bottom:20rpx; border-color:#8FD3F4;">
+      <text class="i-label" style="margin-bottom:0; color:#0984E3;">发布至班级：</text>
+      <picker bindchange="bindClassChange" value="{{classIndex}}" range="{{classNames}}">
+        <view class="picker-txt {{classIndex === -1 ? 'placeholder' : ''}}" style="font-weight:900; font-size:30rpx;">
+          {{classIndex === -1 ? '点击选择班级 >' : classNames[classIndex]}}
+        </view>
+      </picker>
+    </view> -->
+
+    <!-- 3. 顶部工具栏 -->
+    <view class="top-row">
+      <view class="btn-cap blue" bindtap="openTemplateModal">📂 班级模板库</view>
+      <view class="btn-cap gold" bindtap="saveAsTemplate">⭐ 存为常用</view>
+    </view>
+
+    <!-- 4. 项目与时间设置 (蓝色系) -->
+    <view class="compact-white flex-between">
+      <input class="name-in" placeholder="班级作业名称(如:语文周练习)" model:value="{{category}}" />
+      <view class="time-cap-blue">
+        <image class="clock-min-icon" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/clock.png"></image>
+        <input class="time-input-val" type="number" model:value="{{limitMinutes}}" />
+        <text class="time-unit-txt">分钟</text>
+      </view>
+    </view>
+
+    <!-- 5. 语音嘱托区域 -->
+    <view class="compact-white">
+      <text class="hint-small-refined">📢 给全班同学的语音嘱托 (支持多段)</text>
+      <scroll-view scroll-x class="v-scroll">
+        <view class="v-list-flex">
+          <view class="v-trigger-blue" bindtap="openVoiceModal">+ 录制嘱托</view>
+          <view class="v-pill-unit" wx:for="{{voiceList}}" wx:key="index">
+            <view class="v-pill-body {{nowPlayingVoice === item.url ? 'active-playing' : ''}}" bindtap="playVoice" data-url="{{item.url}}">
+              <image class="v-icon-img" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/radio.png"></image>
+              <text class="v-duration-txt">{{nowPlayingVoice === item.url ? '播放中' : item.duration + 's'}}</text>
+            </view>
+            <view class="v-pill-del" bindtap="deleteVoice" data-index="{{index}}">×</view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 6. 媒体附件九宫格 -->
+    <view class="media-grid-locked">
+      <view class="m-unit" wx:for="{{mediaList}}" wx:key="index">
+        <view class="v-frame" wx:if="{{item.type==='video'}}" catchtap="handleMediaTap" data-url="{{item.url}}" data-type="video">
+          <video src="{{item.url}}" class="m-video-obj" controls="{{false}}"></video>
+          <view class="v-play-btn">▶</view>
+        </view>
+        <image wx:else src="{{item.url}}" mode="aspectFill" class="m-img-obj" catchtap="handleMediaTap" data-url="{{item.url}}" data-type="image"></image>
+        <view class="m-del-btn" catchtap="clearMedia" data-index="{{index}}">×</view>
+      </view>
+      
+      <view class="m-add-huge-blue" bindtap="chooseMedia" wx:if="{{mediaList.length < 9}}">
+        <text class="p-icon">+</text>
+        <text class="p-txt">添加图片/视频</text>
+      </view>
+    </view>
+
+    <!-- 7. 作业明细列表 -->
+    <view class="task-list-container">
+      <view class="task-in-row {{draggingIndex === index ? 'is-dragging' : ''}}" wx:for="{{taskList}}" wx:key="index">
+        <view class="t-remove-cross-fix" bindtap="removeTaskRow" data-index="{{index}}">×</view>
+        <view class="t-idx-badge">{{index + 1}}</view>
+        <view class="t-main-col">
+          <textarea auto-height class="t-area" value="{{item.text}}" data-index="{{index}}" bindinput="onInputTask" placeholder="填写具体作业要求..." />
+        </view>
+        <view class="t-action-side-col">
+          <view class="t-pts-tag-blue">
+            <input class="pts-input-val-mini" type="number" value="{{item.points}}" data-index="{{index}}" bindinput="onInputPoints" />
+            <text class="pts-unit-txt-mini">分</text>
+          </view>
+          <view class="t-drag-btn-box" catchtouchstart="dragStart" catchtouchmove="dragMove" catchtouchend="dragEnd" data-index="{{index}}">
+            <view class="drag-btn-pill-blue">⇅</view>
+          </view>
+        </view>
+      </view>
+      <view class="t-add-btn-box-blue" bindtap="addTaskItem">
+        <text class="plus-icon">＋</text>
+        <text>继续添加作业项</text>
+      </view>
+    </view>
+
+    <!-- 8. 底部固定发布按钮 -->
+    <view class="action-footer">
+      <view class="btn-cloud-long-blue {{isProcessing ? 'loading' : ''}}" bindtap="submitTask" hover-class="btn-press">
+        {{taskId ? '确认修改班级作业' : '发布全班统一作业 ✨'}}
+      </view>
+    </view>
+
+  </view>
+
+  <!-- 9. 弹窗模块 (录音/模板) 一字不差保留 -->
+  <view class="modal-mask-new" wx:if="{{showVoiceModal}}" bindtap="closeVoiceModal">
+    <view class="v-modal-card" catchtap="stopBubble">
+      <view class="modal-seal-blue">RECORD</view>
+      <text class="v-m-tt">长按麦克风录制嘱托</text>
+      <view class="v-m-btn {{isRecording ? 'recording' : ''}}" bindtouchstart="handleStartRecord" bindtouchend="handleEndRecord">
+        <text class="v-m-icon">{{isRecording ? '录制中' : '🎤'}}</text>
+      </view>
+      <view class="v-m-close" bindtap="closeVoiceModal">取消</view>
+    </view>
+  </view>
+
+  <view class="modal-mask-new" wx:if="{{showTemplate}}" bindtap="closeTemplateModal">
+    <view class="t-modal-card-full" catchtap="stopBubble">
+      <text class="t-m-h1">班级作业模板库</text>
+      <scroll-view scroll-y class="t-m-list">
+        <view class="t-m-row" wx:for="{{templates}}" wx:key="_id" bindtap="applyTemplate" data-item="{{item}}" hover-class="item-press">
+          <view class="t-m-info"><text class="t-m-name">{{item.name}}</text></view>
+          <view class="t-m-arrow">使用 ></view>
+        </view>
+      </scroll-view>
+      <view class="t-m-btn-close" bindtap="closeTemplateModal">返回</view>
+    </view>
+  </view>
+  <view class="modal-mask" wx:if="{{showClassSelector}}" bindtap="closeClassSelector">
+    <view class="pop-card-v2 ani-float" catchtap="stopBubble">
+      <view class="pop-seal blue">PUBLISH</view>
+      <text class="pop-t">选择发布的班级</text>
+      
+      <!-- 💡 确保这里循环的是 classList -->
+      <checkbox-group bindchange="onClassSelectChange" class="class-check-list" style="margin-bottom:30rpx;">
+        <label class="class-check-item" wx:for="{{managedClasses}}" wx:key="_id" style="display:flex; align-items:center; padding:20rpx; border-bottom:1rpx dashed #EEE;">
+          <checkbox value="{{item._id}}" color="#8FD3F4" />
+          <view style="margin-left:20rpx;">
+            <text style="font-weight:900; display:block;">{{item.className}}</text>
+            <text style="font-size:20rpx; color:#999;">{{item.schoolName}}</text>
+          </view>
+        </label>
+      </checkbox-group>
+
+      <view class="pop-btn-main" bindtap="confirmPublish">确认分发至选定班级 ✨</view>
+    </view>
+  </view>
+</view>

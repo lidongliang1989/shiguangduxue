@@ -1,0 +1,42 @@
+<view class="main-screen">
+  <image class="global-wallpaper" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/bg_texture.png" mode="aspectFill"></image>
+  
+  <view class="safe-area-layout">
+    <view class="onboarding-card tiny-card ani-float">
+      <view class="card-body">
+        <view class="pop-seal {{role==='teacher'?'blue':(role==='parent'?'red':'green')}}">{{role.toUpperCase()}}</view>
+        
+        <view class="input-section">
+          <!-- 💡 核心新增：如果身份是老师，必须填写称呼 -->
+          <block wx:if="{{role==='teacher'}}">
+            <text class="i-label">👩‍🏫 您的老师称呼/姓名</text>
+            <input class="hand-input" placeholder="例如：张老师" model:value="{{studentName}}" />
+          </block>
+
+          <text class="i-label">🔑 {{mode === 'create' ? '设置' : '输入'}}通行 ID</text>
+          <input class="hand-input" placeholder="输入 4-8 位 ID" model:value="{{passcode}}" maxlength="8" />
+
+          <!-- 老师创建模式的学校/班级 -->
+          <block wx:if="{{role==='teacher' && mode==='create'}}">
+            <text class="i-label">🏫 学校全称</text>
+            <input class="hand-input" placeholder="例如:北师大校区" model:value="{{schoolName}}" />
+            <text class="i-label">🎓 班级名称</text>
+            <input class="hand-input" placeholder="例如:一年二班" model:value="{{className}}" />
+          </block>
+
+          <!-- 学生入驻模式 -->
+          <block wx:if="{{role==='student' && bindType==='class'}}">
+            <text class="i-label">🧒 学生真实姓名</text>
+            <input class="hand-input" placeholder="输入姓名" model:value="{{studentName}}" />
+            <text class="i-label">🆔 学号 (选填)</text>
+            <input class="hand-input" placeholder="输入学号" model:value="{{studentNo}}" />
+          </block>
+        </view>
+
+        <view class="btn-submit-ink {{isProcessing ? 'loading' : ''}}" bindtap="handleSubmit" hover-class="btn-press">
+          {{mode === 'create' ? '立即创建' : '确认申请'}}
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

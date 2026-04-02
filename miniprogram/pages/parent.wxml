@@ -1,0 +1,202 @@
+<view class="main-screen">
+  <!-- 1. 全量背景 -->
+  <image class="global-wallpaper" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/bg_texture.png" mode="aspectFill"></image>
+
+  <view class="safe-area-layout">
+    
+    <!-- 2. 顶部双轨切换条 -->
+    <view class="top-nav-bar">
+      <view class="btn-switch-teacher ani-float"
+      bindtap="handleTeacherEntry">
+        <text>{{isTeacher ? '🏫 切换至教师端' : '➕ 开启教师身份'}}</text>
+      </view>
+      <text class="unbind-link" bindtap="unbind">解绑家庭</text>
+    </view>
+
+    <!-- 3. 积分卡片 (兔子计分系统) -->
+    <view class="points-card-cloud">
+      <view class="card-header">
+        <!-- 💡 核心修复：家庭 ID 展示 + 刷新按钮 -->
+        <view style="display: flex; align-items: center; gap: 15rpx;">
+          <view class="passcode-tag">🏡 家庭 ID: {{passcode}}</view>
+          <!-- 刷新按钮：点击触发 loadData -->
+          <view class="refresh-cloud-tiny" bindtap="loadData" hover-class="btn-press">
+            <text>刷新</text>
+          </view>
+        </view>
+        
+        <!-- 右侧兔子图标保持不变 -->
+        <view class="rabbit-mini-icon">🐰</view>
+      </view>
+
+      <view class="points-main">
+        <view class="points-row">
+          <text class="num">{{totalPoints}}</text>
+          <text class="unit">学分</text>
+        </view>
+        <!-- 奖励/核销按钮保持不变 -->
+        <view class="ink-button" bindtap="handleRedeem" hover-class="btn-press">✨ 奖励 / 核销学分</view>
+      </view>
+    </view>
+
+    <!-- 4. 作业清单区域 -->
+    <view class="sticker-header-box">
+      <view class="title-sticker today-color">今日作业</view>
+    </view>
+
+    <scroll-view scroll-y class="task-scroll">
+      <!-- 作业列表循环 -->
+      <view class="task-item-card {{item.isAllDone ? 'done' : ''}}" wx:for="{{todayTasks}}" wx:key="_id">
+        
+        <!-- 1. 来源角标 (左上角) -->
+        <view class="source-tag {{item.displayType === 'school' ? 'school' : 'home'}}">
+          {{item.displayType === 'school' ? '校' : '家'}}
+        </view>
+
+        <!-- 2. 删除按钮：只有家庭作业(home)才允许家长删除 -->
+        <view class="item-close-btn" wx:if="{{item.displayType !== 'school'}}" catchtap="deleteTask" data-id="{{item._id}}">×</view>
+        
+        <view class="item-info">
+          <text class="item-title">{{item.category}}</text>
+          <text class="item-sub">进度: {{item.doneCount}} / {{item.items.length}} 已达成</text>
+        </view>
+
+        <view class="item-actions">
+          <!-- 查看详情按钮 (始终存在) -->
+          <view class="view-task-btn" catchtap="viewTasks" data-id="{{item._id}}">查看详情</view>
+          
+          <!-- 3. 修改按钮：只有家庭作业(home)才允许家长修改内容 -->
+          <view class="edit-btn-pill" wx:if="{{item.displayType !== 'school'}}" catchtap="editTask" data-id="{{item._id}}">修改</view>
+        </view>
+      </view>
+
+      <!-- 今日空状态 -->
+      <view class="empty-holder-card" wx:if="{{todayTasks.length === 0}}">
+        <text>今日暂无学校作业 ☕</text>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-holder-card" wx:if="{{todayTasks.length === 0}}">
+        <text>今日暂无家庭作业 ☕</text>
+      </view>
+
+      <!-- 48小时回顾 -->
+      <block wx:if="{{yesterdayTasks.length > 0}}">
+        <view class="sticker-header-box yesterday-top">
+          <view class="title-sticker yesterday-color">48小时作业回顾</view>
+        </view>
+
+        <view class="task-item-card {{item.isAllDone ? 'done' : ''}} yesterday-card" wx:for="{{yesterdayTasks}}" wx:key="_id">
+          
+          <!-- 💡 补全：昨日任务的来源角标 -->
+          <view class="source-tag {{item.displayType === 'school' ? 'school' : 'home'}}">
+            {{item.displayType === 'school' ? '校' : '家'}}
+          </view>
+
+          <view class="item-info">
+            <text class="item-title">{{item.category}}</text>
+            <text class="item-sub">{{item.isAllDone ? '✅ 作业全部达成' : '完成 ' + item.doneCount + ' 项'}}</text>
+          </view>
+          <view class="item-actions">
+            <view class="view-task-btn" catchtap="viewTasks" data-id="{{item._id}}">查看详情</view>
+          </view>
+        </view>
+      </block>
+      <view class="safe-bottom-padding"></view>
+    </scroll-view>
+
+    <!-- 底部固发布按钮 -->
+    <view class="footer-fixed-bar">
+      <view class="btn-cloud" bindtap="goToAdd" hover-class="btn-press">+ 布置今日新作业</view>
+    </view>
+  </view>
+
+  <!-- 5. 全功能作业查看器弹窗 (批阅孩子存证) -->
+  <view class="photo-viewer-mask" wx:if="{{showViewer}}" bindtap="closeViewer">
+    <view class="viewer-card" catchtap="stopBubble">
+      <view class="viewer-head">
+        <text class="viewer-title">{{viewerTaskName}} · 进度</text>
+        <view class="viewer-close-btn" bindtap="closeViewer">关闭</view>
+      </view>
+
+      <scroll-view scroll-y class="viewer-scroll">
+        <view class="viewer-item-box" wx:for="{{viewerItems}}" wx:key="index">
+          <view class="v-item-header">
+            <text class="v-item-name">{{item.text}}</text>
+            <view class="v-status-tag {{item.done ? 'tag-done' : 'tag-pending'}}">
+              {{item.done ? '已打卡' : '待执行'}}
+            </view>
+          </view>
+
+          <!-- 存证展示 -->
+          <view class="v-content-area">
+            <block wx:if="{{item.done}}">
+              <view class="v-img-grid" wx:if="{{item.proofs && item.proofs.length > 0}}">
+                <image 
+                  class="p-thumb" 
+                  wx:for="{{item.proofs}}" 
+                  wx:for-item="imgUrl" 
+                  wx:key="*this" 
+                  src="{{imgUrl}}" 
+                  mode="aspectFill" 
+                  lazy-load="{{true}}"
+                  catchtap="handleMediaTap" 
+                  data-url="{{imgUrl}}" 
+                  data-type="image">
+                </image>
+              </view>
+              <view class="v-no-photo-tip" wx:else>
+                <text>✅ 孩子已手动确认，未上传照片</text>
+              </view>
+            </block>
+            <block wx:else>
+              <view class="v-pending-tip">
+                <text>⏳ 孩子还没打卡呢，再等等~</text>
+              </view>
+            </block>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 💡 开启老师端弹窗：增加模式切换标签 -->
+  <!-- 💡 修复版：开启老师端弹窗（增加老师姓名输入） -->
+  <view class="modal-mask" wx:if="{{showBindTeacher}}" bindtap="closePop">
+    <view class="pop-card-v2 ani-float" catchtap="stopBubble" style="padding-top:100rpx;">
+      <view class="pop-seal blue">TEACHER</view>
+      
+      <view class="pop-tab-header">
+        <view class="tab-item {{teacherBindMode === 'join' ? 'active' : ''}}" 
+              bindtap="switchTeacherBindMode" data-mode="join">加入现有班级</view>
+        <view class="tab-item {{teacherBindMode === 'create' ? 'active' : ''}}" 
+              bindtap="switchTeacherBindMode" data-mode="create">创建新班级</view>
+      </view>
+
+      <view class="card-body-inner">
+        <text class="pop-t">👩‍🏫 开启教师身份</text>
+        
+        <view class="input-hand-group">
+          <!-- 💡 新增：老师姓名（必填，用于权限管理名册显示） -->
+          <text class="i-label">您的老师称呼（用于名册展示）</text>
+          <input class="pop-i" placeholder="例如：张老师 / 英语李老师" model:value="{{newTeacherName}}" />
+
+          <text class="i-label">班级通行 ID</text>
+          <input class="pop-i" placeholder="输入 4-8 位 ID" model:value="{{newClassId}}" maxlength="8" />
+          
+          <block wx:if="{{teacherBindMode === 'create'}}">
+            <text class="i-label">学校全称</text>
+            <input class="pop-i" placeholder="例如：新昌校区" model:value="{{newSchoolName}}" />
+            <text class="i-label">班级名称</text>
+            <input class="pop-i" placeholder="例如：一年二班" model:value="{{newClassName}}" />
+          </block>
+        </view>
+        
+        <view class="pop-btn-main" bindtap="submitTeacherBind" hover-class="btn-press">
+          {{teacherBindMode === 'create' ? '立即创建班级' : '申请加入班级'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>

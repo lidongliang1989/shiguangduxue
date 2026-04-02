@@ -1,0 +1,503 @@
+/* --- 1. 基础布局 --- */
+.main-screen { min-height: 100vh; position: relative; background: #FDF7ED; }
+.global-wallpaper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; opacity: 0.8; }
+.safe-area-layout { position: relative; z-index: 10; padding: 10rpx 40rpx 150rpx; }
+
+/* 1. 强制上移兔子和刷新按钮 */
+.header-v4 { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: flex-start; /* 贴顶排列 */
+  height: 300rpx !important; 
+  margin-top: 0 !important; /* 💡 解决顶部空一块的问题 */
+  padding: 0 20rpx;
+}
+.header-left { width: 140rpx; }
+.cloud-refresh-btn-wide { background: #FFF; color: #0984E3; width: 150rpx; height: 80rpx; display: flex; align-items: center; justify-content: center; padding: 10rpx; font-size: 18rpx; font-weight: 900; text-align: center; border: 4rpx solid #4A4A4A; border-radius: 30rpx 50rpx; box-shadow: 6rpx 8rpx 0 #E8E1D5; line-height: 1.2; }
+.header-center { flex: 1; display: flex; justify-content: center; position: relative; }
+.rabbit-container { width: 340rpx; position: relative; } 
+.rabbit-main-pic { width: 100%; display: block; }
+.coin-score-overlay { position: absolute; top: 62%; left: 40%; transform: translate(-50%, -50%); width: 120rpx; display: flex; align-items: center; justify-content: center; z-index: 10; pointer-events: none; }
+.score-text { font-size: 52rpx; font-weight: 900; color: #4A4A4A; line-height: 1; text-shadow: 2rpx 2rpx 0 #FFF; }
+.header-right { width: 140rpx; display: flex; justify-content: flex-end; }
+.unbind-red-box { border: 4rpx solid #FF7675; background: #FFF0F0; padding: 8rpx 12rpx; border-radius: 15rpx; transform: rotate(2deg); box-shadow: 4rpx 4rpx 0 rgba(255,118,117,0.2); }
+.red-box-txt { font-size: 18rpx; color: #FF7675; font-weight: 900; text-align: center; display: block; line-height: 1.3; }
+
+.v4-group-title { font-size: 28rpx; font-weight: 900; color: #4A4A4A; margin-bottom: 20rpx; }
+.v4-group-title.sub { margin-top: 40rpx; color: #A0937D; }
+.v4-grid { 
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+  width: 100%;
+}
+.v4-card { 
+  background: #FFF; 
+  border: 4rpx solid #4A4A4A; 
+  border-radius: 30rpx; 
+  padding: 25rpx 15rpx; 
+  box-sizing: border-box; 
+  text-align: center; 
+  position: relative; 
+  box-shadow: 8rpx 8rpx 0 #E8E1D5;
+  width: 100%; /* 让 Grid 容器控制宽度 */
+}
+/* 2. 【核心修改】当作业全部达成时的绿色样式 */
+.v4-card.is-done {
+  background: #E8FCF0 !important;    /* 治愈系浅绿色背景 */
+  border-color: #7BC67E !important;  /* 稍微深一点的绿色边框 */
+  box-shadow: 8rpx 8rpx 0 #C1E1C5 !important; /* 浅绿色的硬投影 */
+}
+/* 3. 让已完成作业里的文字和图标也透出一点绿色感（可选） */
+.v4-card.is-done .v4-title {
+  color: #2D5A27; 
+}
+
+.v4-card.is-done .v4-btn {
+  background: #7BC67E;
+  color: #FFFFFF;
+  border: none;
+}
+.yesterday { opacity: 0.7; transform: scale(0.96); background: #F9F9F9; }
+.v4-icon { font-size: 40rpx; margin-bottom: 8rpx; }
+.v4-title { font-size: 32rpx; font-weight: 900; color: #4A4A4A; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.v4-prog { font-size: 20rpx; color: #999; font-weight: bold; }
+.v4-btn { margin-top: 20rpx; font-size: 18rpx; font-weight: 900; background: #F1F2F6; padding: 6rpx; border-radius: 10rpx; color: #4A4A4A; }
+.v4-stamp { position: absolute; top: 5rpx; right: 5rpx; width: 80rpx; height: 80rpx; transform: rotate(-15deg); }
+.v4-empty { text-align: center; padding: 80rpx 0; opacity: 0.5; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.v4-empty-img { width: 100rpx; height: 100rpx; margin-bottom: 10rpx; }
+
+/* --- 4. 详情弹窗：紧凑排布 --- */
+.modal-full-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 1000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+.detail-panel-card { width: 660rpx; max-height: 88vh; background: #FFF; border: 5rpx solid #4A4A4A; border-radius: 50rpx; padding: 0; position: relative; overflow-y: auto; box-shadow: 12rpx 12rpx 0 #4A4A4A; display: flex; flex-direction: column; }
+.panel-header-sticky { display: flex; justify-content: space-between; align-items: center; padding: 25rpx 35rpx; border-bottom: 4rpx solid #F1F2F6; position: sticky; top: 0; z-index: 100; background: #FFF; }
+.subject-badge-big { background: #4A4A4A; color: #FFF; padding: 8rpx 30rpx; border-radius: 40rpx 10rpx; font-size: 36rpx; font-weight: 900; }
+.btn-close-rect { background: #F1F2F6; border: 3rpx solid #4A4A4A; padding: 8rpx 20rpx; border-radius: 12rpx; font-size: 22rpx; font-weight: 900; box-shadow: 4rpx 4rpx 0 #E8E1D5; }
+
+.timer-box-rect { background: #FFFBE6; border: 4rpx solid #4A4A4A; border-radius: 30rpx; margin: 20rpx 35rpx 15rpx; padding: 12rpx 25rpx; display: flex; align-items: center; justify-content: space-between; }
+.timer-l { display: flex; align-items: center; font-size: 18rpx; color: #A0937D; font-weight: 900; }
+.clock-icon-s { width: 30rpx; height: 30rpx; margin-right: 6rpx; }
+.timer-c { flex: 1; display: flex; justify-content: center; }
+.digital-num-box { background: #4A4A4A; color: #FDF7ED; padding: 4rpx 20rpx; border-radius: 10rpx; font-size: 34rpx; font-weight: 900; }
+.btn-start-small { background: #FF7675; color: #FFF; border: 3rpx solid #4A4A4A; padding: 8rpx 22rpx; border-radius: 20rpx; font-size: 22rpx; font-weight: 900; box-shadow: 0 4rpx 0 #D45D5C; }
+.locked { background: #B2BEC3; box-shadow: none; border-color: #999; }
+
+/* 💡 资料卡隔离：极致压缩版 */
+.guide-section-box-tight { 
+  background: #F8F9FA; margin: 0 35rpx 20rpx; padding: 20rpx; 
+  border-radius: 30rpx; border: 3rpx solid #E8E1D5;
+}
+.guide-title-row-min { display: flex; align-items: center; margin-bottom: 15rpx; }
+.g-icon { font-size: 24rpx; margin-right: 8rpx; }
+.g-txt { font-size: 20rpx; font-weight: 900; color: #A0937D; }
+
+/* 💡 语音胶囊缩小，支持 3 个并排 */
+.voice-scroll-min { white-space: nowrap; width: 100%; height: 80rpx; }
+.v-capsule-min { 
+  display: inline-flex; 
+  align-items: center; 
+  background: #FFF; 
+  border: 3rpx solid #4A4A4A;
+  padding: 20rpx 25rpx; /* 稍微增加内边距 */
+  border-radius: 35rpx; 
+  margin-right: 12rpx; 
+  box-shadow: 4rpx 4rpx 0 #E8E1D5;
+}
+.v-capsule-min text { 
+  font-size: 24rpx; /* 字号从 20 调到 24 */
+  font-weight: 900; 
+}
+.is-playing { background: #FF7675 !important; color: #FFF !important; }
+.v-icon-min { 
+  width: 50rpx; /* 图标稍微加大 */
+  height: 30rpx; 
+  margin-right: 8rpx; 
+}
+
+.guide-divider { height: 2rpx; background: #E8E1D5; margin: 10rpx 0; }
+
+/* 媒体网格压缩 */
+.media-grid-locked-min { display: flex; flex-wrap: wrap; gap: 10rpx; }
+.m-preview-item-min { position: relative; width: 110rpx; height: 110rpx; border-radius: 12rpx; border: 2rpx solid #4A4A4A; overflow: hidden; background: #000; }
+.m-full-img { width: 100%; height: 100%; }
+.v-play-layer-min { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #FFF; font-size: 26rpx; z-index: 2; background: rgba(0,0,0,0.2); }
+
+/* 作业清单紧凑化 */
+.checklist-v2-tight { padding: 0 35rpx 30rpx; }
+.list-title-v2 { font-size: 24rpx; font-weight: 900; color: #4A4A4A; margin-bottom: 15rpx; }
+.task-unit-card { 
+  display: flex; align-items: flex-start; background: #FFF; 
+  border: 4rpx solid #4A4A4A; border-radius: 30rpx; padding: 20rpx; 
+  margin-bottom: 20rpx; box-shadow: 6rpx 6rpx 0 #E8E1D5;
+}
+.task-check-circle { 
+  width: 50rpx; height: 50rpx; border: 4rpx solid #4A4A4A; border-radius: 50%; 
+  display: flex; align-items: center; justify-content: center; margin-right: 15rpx;
+  flex-shrink: 0; font-weight: 900; color: #FFF; background: #F1F2F6;
+}
+.checked { background: #84FAB0 !important; }
+
+.task-main-info { flex: 1; }
+.task-top-flex { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.task-text-body { font-size: 28rpx; font-weight: bold; color: #4A4A4A; flex: 1; line-height: 1.4; padding-right: 15rpx; }
+.strike { text-decoration: line-through; color: #B2BEC3; }
+.task-pts-badge-fix { 
+  background: #FF7675; color: #FFF; font-size: 16rpx; font-weight: 900; 
+  padding: 4rpx 12rpx; border-radius: 8rpx; border: 2rpx solid #4A4A4A; 
+  flex-shrink: 0; box-shadow: 2rpx 2rpx 0 #4A4A4A;
+}
+
+.task-op-bottom { margin-top: 15rpx; }
+.up-proof-btn { font-size: 22rpx; color: #0984E3; font-weight: 900; text-decoration: underline; }
+.proof-thumbs-row { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 12rpx; }
+.p-thumb, .p-add-tile {
+  width: 100rpx !important;  /* 统一宽度 */
+  height: 100rpx !important; /* 统一高度 */
+  margin-right: 15rpx;      /* 统一右间距 */
+  margin-bottom: 15rpx;     /* 统一换行间距 */
+  border: 3rpx solid #4A4A4A; /* 统一边框粗细和颜色 */
+  border-radius: 12rpx;
+  box-sizing: border-box;    /* 💡 关键：确保边框不撑大盒子 */
+}
+/* 照片特有 */
+.p-thumb {
+  background: #EEE;
+  display: block;
+}
+
+@keyframes cloudMove { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(10rpx); } }
+.ani-cloud-move { animation: cloudMove 4s infinite ease-in-out; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10rpx); } }
+.ani-float { animation: float 3s infinite ease-in-out; }
+@keyframes chipBreathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: 0.8; } }
+.urgent-shake { color: #FF7675; animation: chipBreathe 0.5s infinite; }
+.bottom-padding-gap { height: 60rpx; }
+.btn-press { transform: translateY(4rpx); box-shadow: none !important; }
+/* 💡 拍照小方块样式 */
+.p-add-tile {
+  background: #f1f2f6;
+  border-style: dashed;     /* 虚线边框 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0 !important; /* 💡 清除之前可能存在的顶部偏移 */
+}
+.p-add-icon {
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+.p-add-txt {
+  font-size: 18rpx;
+  font-weight: 900;
+  color: #4A4A4A;
+  margin-top: 2rpx;
+}
+
+/* 确保图片和按钮能整齐排布 */
+.proof-thumbs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start; /* 顶部对齐 */
+  margin-top: 20rpx; /* 统一距离文字的间距 */
+}
+/* --- 💡 迷你动物标题样式 --- */
+.animal-title-mini {
+  display: flex;
+  align-items: center; /* 垂直居中 */
+  margin-bottom: 10rpx;
+  height: 120rpx; /* 锁死高度，不让它占地方 */
+}
+
+.sub-up {
+  margin-top: 30rpx;
+}
+
+.mini-sign-box {
+  position: relative;
+  width: 180rpx; /* 从 280rpx 缩小到 180rpx */
+  flex-shrink: 0;
+}
+
+.mini-pet-img {
+  width: 100%;
+  display: block;
+}
+
+/* 文字精准浮在小牌子上 */
+.mini-text-overlay {
+  position: absolute;
+  width: 100%;    /* 必须100%，水平居中才准 */
+  left: 0;        /* 靠左对齐 */
+  top: 0;         /* 从顶部开始算 */
+  display: flex;
+  justify-content: center; /* 水平绝对居中 */
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* 适配微调 */
+.cat-fix { 
+  top: 90rpx;    /* 【调这里】数值越大，文字越靠下 */
+}
+
+.dog-fix { 
+  top: 110rpx;    /* 【调这里】数值越大，文字越靠下 */
+}
+
+.mini-text-overlay text {
+  font-size: 18rpx;
+  font-weight: 900;
+  color: #4A4A4A;
+  /* 如果觉得文字歪了，可以把下面这行删掉或者改小 */
+  transform: rotate(-1deg); 
+  display: block;
+}
+
+/* 标题右侧装饰文字 */
+.title-decor {
+  font-size: 24rpx;
+  font-weight: 900;
+  color: #A0937D;
+  margin-left: 10rpx;
+  margin-top: 20rpx; /* 配合动物高度 */
+}
+
+/* 保持之前的漂浮动画 */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6rpx); }
+}
+.ani-float {
+  animation: float 4s infinite ease-in-out;
+}
+
+/* --- 🐾 漫步足迹分割线样式 --- */
+.paw-trail-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80rpx; /* 增加高度，拉开两块区域的距离 */
+  margin: 20rpx 0;
+  overflow: visible;
+}
+
+/* 手绘感虚线 */
+.trail-line {
+  width: 100%;
+  height: 0;
+  border-top: 4rpx dashed #D6CFC1; /* 使用比边框稍浅的沙色 */
+  opacity: 0.6;
+}
+
+/* 脚印通用样式 */
+.paw-print {
+  position: absolute;
+  font-size: 30rpx;
+  color: #A0937D; /* 与小狗木牌颜色呼应 */
+  opacity: 0.5;
+  filter: grayscale(0.2);
+}
+
+/* 精准定位脚印：营造一种“走过去”的不规则感 */
+.p1 {
+  left: 20%;
+  top: 10rpx;
+  transform: rotate(-25deg);
+}
+
+.p2 {
+  left: 50%;
+  top: 40rpx;
+  transform: rotate(15deg);
+}
+
+.p3 {
+  right: 25%;
+  top: 15rpx;
+  transform: rotate(-10deg);
+}
+
+/* 调整：让48小时标题的上方间距稍微收紧，因为分割线已经占了空间 */
+.sub-up {
+  margin-top: 10rpx !important;
+}
+/* 顶部 ID 贴纸样式 */
+.top-id-row { display: flex; justify-content: space-between; align-items: center; padding: 10rpx 0; height: 80rpx; margin-bottom: 10rpx; }
+/* 3. 贴纸样式：对齐截图中的精致感 */
+.mini-id-sticker {
+  background: #FFF; border: 4rpx solid #4A4A4A; border-radius: 12rpx;
+  padding: 8rpx 10rpx; font-size: 18rpx; font-weight: 900;
+  box-shadow: 6rpx 6rpx 0 #E8E1D5; text-align: center;
+  min-height: 60rpx; display: flex; flex-direction: column; justify-content: center;
+}
+.mini-id-sticker.active { background: #FFFBE6; }
+.mini-id-sticker.empty { border-style: dashed; color: #FF7675; }
+
+/* 卡片角标样式 */
+.card-type-tag { position: absolute; top: 10rpx; left: 10rpx; font-size: 16rpx; font-weight: 900; padding: 2rpx 8rpx; border: 2rpx solid #4A4A4A; border-radius: 6rpx; }
+.card-type-tag.red { background: #FF7675; color: #FFF; }
+.card-type-tag.blue { background: #8FD3F4; color: #4A4A4A; }
+
+/* 弹窗 UI 设计 */
+.pop-card { width: 550rpx; background: #FFF; border: 5rpx solid #4A4A4A; border-radius: 50rpx; padding: 60rpx 40rpx; position: relative; box-shadow: 12rpx 12rpx 0 #4A4A4A; }
+.pop-seal { position: absolute; top: -35rpx; left: 50%; transform: translateX(-50%); color: #FFF; padding: 10rpx 30rpx; border-radius: 40rpx; font-weight: 900; border: 4rpx solid #4A4A4A; font-size: 24rpx; }
+.pop-seal.red { background: #FF7675; }
+.pop-seal.blue { background: #8FD3F4; color: #4A4A4A; }
+.pop-t { font-size: 36rpx; font-weight: 900; display: block; text-align: center; margin-bottom: 40rpx; color: #4A4A4A; }
+.pop-i { background: #FDF7ED; border: 3rpx solid #4A4A4A; height: 90rpx; border-radius: 20rpx; padding: 0 30rpx; font-size: 32rpx; margin-bottom: 25rpx; text-align: center; font-weight: 900; width: 100%; box-sizing: border-box; }
+.pop-btn { background: #FF7675; color: #FFF; text-align: center; padding: 25rpx; border-radius: 50rpx; font-weight: 900; border: 4rpx solid #4A4A4A; box-shadow: 0 8rpx 0 #D45D5C; margin-top: 20rpx; }
+
+/* 弹窗蒙层 */
+.modal-mask { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+/* 💡 强制把顶部 ID 行提到最表面，解决点击不到的问题 */
+.top-id-row {
+  position: relative;
+  z-index: 9999 !important; /* 提到最高层 */
+  pointer-events: auto !important; /* 确保接收点击 */
+}
+
+/* 防止中间兔子区域遮挡两侧 */
+.header-v4 {
+  z-index: 1;
+  pointer-events: none; /* 穿透容器 */
+}
+
+.header-left, .header-center, .header-right {
+  pointer-events: auto; /* 里面的按钮恢复点击 */
+}
+/* 2. 侧边栏：让 ID 贴纸排在按钮上方 */
+.header-left, .header-right {
+  width: 180rpx !important;
+  display: flex;
+  flex-direction: column;
+  gap: 15rpx;
+  margin-top: 10rpx;
+}
+.s-sch { font-size: 14rpx; color: #999; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.s-cls { font-size: 20rpx; color: #4A4A4A; display: block; }
+/* 💡 补充：审核中状态的样式 */
+.mini-id-sticker.pending {
+  border-style: solid;
+  border-color: #F39C12; /* 橘黄色，代表进行中 */
+  background: #FFF9F0;
+  opacity: 0.9;
+}
+/* --- 💡 拾光督学 2.0 学生端 Header 5.1 修订版 --- */
+
+.header-v5 {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 10rpx 10rpx;
+  margin-top: 0;
+  height: 330rpx;
+  position: relative;
+  z-index: 100;
+}
+
+.side-wing {
+  width: 190rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 25rpx; /* 增大间距，防止贴得太死 */
+  margin-top: 30rpx;
+}
+
+.left-wing { align-items: flex-start; }
+.right-wing { align-items: flex-end; }
+
+/* 1. 门牌贴纸样式：统一为长方形 */
+.id-sticker {
+  background: #FFF;
+  border: 4rpx solid #4A4A4A;
+  border-radius: 15rpx;
+  padding: 0; /* 清空 padding，由内容撑开 */
+  width: 100%;
+  height: 90rpx; /* 💡 锁死高度，确保长方形效果 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  box-shadow: 8rpx 8rpx 0 #E8E1D5;
+  transition: all 0.1s;
+}
+
+.id-sticker-tag {
+  position: absolute;
+  top: -15rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2rpx 12rpx;
+  font-size: 14rpx;
+  font-weight: 900;
+  border-radius: 6rpx;
+  border: 2rpx solid #4A4A4A;
+  background: #4A4A4A;
+  color: #FFF;
+  white-space: nowrap;
+}
+
+/* 门牌内部文字对齐 */
+.id-content-box { text-align: center; line-height: 1.2; }
+.id-txt { font-size: 24rpx; font-weight: 900; color: #4A4A4A; }
+.id-sub-txt { font-size: 14rpx; color: #A0937D; font-weight: bold; display: block; }
+
+.id-txt-sch { font-size: 14rpx; color: #999; display: block; max-width: 160rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold; }
+.id-txt-cls { font-size: 20rpx; color: #4A4A4A; display: block; font-weight: 900; }
+
+/* 门牌配色 */
+.family-theme.active { background: #FFF9F0; border-color: #FF7675; }
+.family-theme.empty { border-style: dashed; color: #FF7675; border-color: #FF7675; }
+.class-theme.active { background: #E3F2FD; border-color: #0984E3; }
+.class-theme.pending { background: #FDF7ED; border-color: #F39C12; border-style: dashed; }
+.class-theme.empty { border-style: dashed; color: #0984E3; border-color: #0984E3; }
+
+/* 2. 刷新云朵贴纸 (挪到下方) */
+.refresh-cloud-sticker {
+  background: #FFF;
+  color: #0984E3;
+  border: 3rpx solid #4A4A4A;
+  padding: 10rpx 15rpx;
+  border-radius: 40rpx 20rpx;
+  font-size: 18rpx;
+  font-weight: 900;
+  box-shadow: 6rpx 6rpx 0 #E8E1D5;
+  text-align: center;
+}
+
+/* 3. 中间大兔子保持不变 */
+.center-stage { flex: 1; display: flex; justify-content: center; position: relative; }
+.rabbit-hero { width: 340rpx; position: relative; }
+.rabbit-img { width: 100%; display: block; }
+.score-puck {
+  position: absolute;
+  
+  /* 💡 调这里：垂直位置。数值越大，数字越靠下 */
+  top: 63%; 
+  
+  /* 💡 调这里：水平位置。数值越大，数字越靠右 */
+  left: 38%; 
+  
+  transform: translate(-50%, -50%); /* 保持中心锚点对齐，不要动这行 */
+  
+  width: 120rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.score-val { font-size: 56rpx; font-weight: 900; color: #4A4A4A; text-shadow: 3rpx 3rpx 0 #FFF; }
+
+/* 4. 加油鸭装饰贴纸保持不变 */
+.cheer-sticker { border: 4rpx solid #FF7675; background: #FFF0F0; padding: 10rpx 15rpx; border-radius: 20rpx; transform: rotate(3deg); box-shadow: 4rpx 4rpx 0 rgba(255,118,117,0.1); }
+.cheer-txt { font-size: 18rpx; color: #FF7675; font-weight: 900; text-align: center; display: block; line-height: 1.3; }
+
+/* 点击反馈 */
+.btn-press {
+  transform: scale(0.95) translate(2rpx, 2rpx) !important;
+  box-shadow: 2rpx 2rpx 0 #E8E1D5 !important;
+}

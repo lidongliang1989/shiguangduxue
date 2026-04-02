@@ -1,0 +1,286 @@
+/* --- 1. 基础容器 --- */
+.main-screen { min-height: 100vh; position: relative; background: #FDF7ED; }
+.global-wallpaper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; opacity: 0.8; }
+.safe-area-layout { position: relative; z-index: 10; height: 100vh; display: flex; flex-direction: column; padding: 20rpx 40rpx 0; box-sizing: border-box; }
+
+/* --- 2. 顶部切换栏 --- */
+.top-nav-bar { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  padding: 10rpx 10rpx; /* 极小内边距 */
+  margin-top: 0 !important; /* 彻底干掉顶部 110rpx 的空档 */
+  position: relative;
+  z-index: 100;
+}
+/* --- 2. 切换按钮：对齐 2.0 治愈系风格 --- */
+.btn-switch-teacher { 
+  background: #8FD3F4; /* 教师端主题蓝 */
+  border: 3rpx solid #4A4A4A; 
+  padding: 10rpx 25rpx; 
+  border-radius: 40rpx 10rpx; 
+  font-size: 24rpx; 
+  font-weight: 900; 
+  color: #4A4A4A; 
+  box-shadow: 6rpx 6rpx 0 #E8E1D5; 
+}
+.unbind-link { 
+  font-size: 22rpx; 
+  color: #bdc3c7; 
+  text-decoration: underline; 
+  font-weight: bold; 
+}
+
+/* --- 3. 计分主卡片 --- */
+.points-card-cloud { 
+  background: #FFF; border: 4rpx solid #4A4A4A; border-radius: 40rpx; 
+  padding: 35rpx; box-shadow: 12rpx 12rpx 0 #E8E1D5; margin-bottom: 40rpx; 
+}
+.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20rpx; }
+.passcode-tag { background: #FFFBE6; border: 3rpx solid #4A4A4A; padding: 6rpx 20rpx; border-radius: 12rpx; font-size: 24rpx; font-weight: 900; }
+.rabbit-mini-icon { font-size: 45rpx; }
+.points-row .num { font-size: 110rpx; font-weight: 900; color: #4A4A4A; line-height: 1; }
+.points-row .unit { font-size: 28rpx; font-weight: 900; color: #A0937D; margin-left: 10rpx; }
+.ink-button { 
+  background: #FF7675; color: #FFF; border: 4rpx solid #4A4A4A; height: 90rpx; 
+  border-radius: 30rpx; display: flex; align-items: center; justify-content: center; 
+  font-size: 28rpx; font-weight: 900; box-shadow: 0 8rpx 0 #D45D5C; 
+}
+
+/* --- 4. 作业列表 --- */
+.task-scroll { flex: 1; }
+.task-item-card { 
+  position: relative; background: #FFF; border: 4rpx solid #4A4A4A; 
+  border-radius: 35rpx; padding: 30rpx; margin-bottom: 30rpx; 
+  display: flex; justify-content: space-between; align-items: center; box-shadow: 10rpx 10rpx 0 #E8E1D5; 
+}
+.task-item-card.done { background: #E8FCF0; border-color: #84FAB0; }
+.item-info { flex: 1; }
+.item-title { font-size: 36rpx; font-weight: 900; color: #4A4A4A; display: block; margin-bottom: 8rpx; }
+.item-sub { font-size: 22rpx; font-weight: bold; color: #A0937D; }
+
+.item-actions { display: flex; gap: 15rpx; }
+.view-task-btn { background: #E3F2FD; border: 3rpx solid #4A4A4A; padding: 12rpx 25rpx; border-radius: 20rpx; font-size: 24rpx; font-weight: 900; color: #0984E3; box-shadow: 4rpx 4rpx 0 #E8E1D5; }
+.edit-btn-pill { background: #FFFFFF; border: 3rpx solid #4A4A4A; padding: 12rpx 25rpx; border-radius: 20rpx; font-size: 24rpx; font-weight: 900; box-shadow: 4rpx 4rpx 0 #E8E1D5; }
+.item-close-btn { 
+  position: absolute; top: -15rpx; right: -15rpx; width: 44rpx; height: 44rpx; 
+  background: #FF7675; color: #FFF; border-radius: 50%; display: flex; 
+  align-items: center; justify-content: center; font-size: 32rpx; border: 4rpx solid #4A4A4A; font-weight: 900; z-index: 5; 
+}
+
+/* --- 5. 标题贴纸 --- */
+.sticker-header-box { padding: 10rpx 0 25rpx; display: flex; }
+.title-sticker { 
+  padding: 12rpx 35rpx; font-size: 28rpx; font-weight: 900; border: 4rpx solid #4A4A4A; 
+  border-radius: 50rpx 15rpx 40rpx 10rpx / 15rpx 40rpx 10rpx 50rpx; box-shadow: 6rpx 6rpx 0 #E8E1D5; color: #FFF; 
+}
+.today-color { background: #FF7675; transform: rotate(-1.5deg); }
+.yesterday-color { background: #A0937D; transform: rotate(1deg); }
+.yesterday-top { margin-top: 30rpx; }
+
+/* --- 6. 查看器与弹窗 --- */
+.photo-viewer-mask { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(10rpx); z-index: 2000; display: flex; align-items: center; justify-content: center; }
+.viewer-card { width: 680rpx; max-height: 85vh; background: #FFF; border: 5rpx solid #4A4A4A; border-radius: 50rpx; display: flex; flex-direction: column; overflow: hidden; box-shadow: 15rpx 15rpx 0 #4A4A4A; }
+.viewer-head { padding: 35rpx 40rpx; display: flex; justify-content: space-between; align-items: center; border-bottom: 4rpx dashed #E8E1D5; background: #FDF7ED; }
+.viewer-title { font-size: 36rpx; font-weight: 900; color: #4A4A4A; }
+.viewer-close-btn { background: #4A4A4A; color: #FFF; border-radius: 15rpx; padding: 10rpx 30rpx; font-size: 26rpx; font-weight: 900; }
+.viewer-scroll { flex: 1; padding: 30rpx 40rpx; box-sizing: border-box; }
+.viewer-item-box { margin-bottom: 40rpx; background: #FFFBE6; border: 3rpx solid #4A4A4A; padding: 25rpx; border-radius: 25rpx; box-shadow: 6rpx 6rpx 0 #E8E1D5; }
+.v-item-header { display: flex; justify-content: space-between; margin-bottom: 15rpx; }
+.v-item-name { font-size: 30rpx; font-weight: 900; flex: 1; color: #4A4A4A; }
+.v-status-tag { font-size: 20rpx; font-weight: 900; padding: 4rpx 12rpx; border-radius: 10rpx; border: 2rpx solid #4A4A4A; }
+.tag-done { background: #84FAB0; color: #2ecc71; }
+.tag-pending { background: #F1F2F6; color: #999; }
+/* 💡 修复：让家长/老师查看的存证回归“小方块”缩略图 */
+.v-img-grid { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 15rpx; }
+.p-thumb { width: 160rpx; height: 160rpx; border-radius: 12rpx; border: 3rpx solid #4A4A4A; }
+.v-no-photo-tip, .v-pending-tip { font-size: 24rpx; color: #999; font-weight: bold; text-align: center; padding: 20rpx; }
+
+/* --- 7. 底部按钮 --- */
+.footer-fixed-bar { position: fixed; bottom: 0; left: 0; width: 100%; padding: 40rpx 60rpx 80rpx; background: linear-gradient(to top, #FDF7ED 80%, transparent); z-index: 1000; box-sizing: border-box; }
+.btn-cloud { background: #FFF; color: #0984E3; height: 110rpx; border-radius: 100rpx; display: flex; align-items: center; justify-content: center; font-size: 34rpx; font-weight: 900; border: 4rpx solid #4A4A4A; box-shadow: 0 12rpx 0 #E8E1D5; }
+
+/* --- 8. 动画与反馈 --- */
+.ani-float { animation: float 4s infinite ease-in-out; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12rpx); } }
+.btn-press { transform: translateY(6rpx); box-shadow: 0 4rpx 0 #E8E1D5 !important; }
+.safe-bottom-padding { height: 250rpx; }
+.empty-holder-card { text-align: center; padding: 60rpx 0; color: #B2BEC3; font-size: 26rpx; font-weight: bold; border: 4rpx dashed #E8E1D5; border-radius: 30rpx; }
+/* --- 3. 开启老师弹窗：UI 1:1 还原教师端风格 --- */
+.pop-card-v2 {
+  width: 600rpx;
+  background: #FFF;
+  border: 5rpx solid #4A4A4A;
+  border-radius: 60rpx;
+  padding: 80rpx 50rpx 50rpx;
+  position: relative;
+  box-shadow: 15rpx 15rpx 0 #4A4A4A;
+}
+
+.pop-seal { 
+  position: absolute; top: -40rpx; left: 50%; transform: translateX(-50%); 
+  color: #FFF; padding: 10rpx 35rpx; border-radius: 40rpx; font-weight: 900; 
+  border: 4rpx solid #4A4A4A; font-size: 24rpx; 
+}
+.pop-seal.blue { background: #8FD3F4; color: #4A4A4A; }
+
+/* 奶油黄手绘输入框 */
+.pop-i {
+  background: #FDF7ED !important;
+  border: 4rpx solid #4A4A4A !important;
+  border-radius: 20rpx;
+  height: 90rpx;
+  padding: 0 30rpx;
+  margin-bottom: 25rpx;
+  font-size: 32rpx;
+  font-weight: 900;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+
+.pop-btn-main { 
+  background: #FF7675; color: #FFF; text-align: center; padding: 28rpx; 
+  border-radius: 50rpx; font-weight: 900; border: 4rpx solid #4A4A4A; 
+  box-shadow: 0 10rpx 0 #D45D5C; font-size: 34rpx; 
+}
+/* 奶油黄输入框容器 */
+.input-hand-group {
+  width: 100%;
+  margin-bottom: 30rpx;
+}
+
+/* 标签提示字 */
+.i-label {
+  font-size: 22rpx;
+  font-weight: 900;
+  color: #A0937D;
+  margin-bottom: 10rpx;
+  margin-top: 15rpx;
+  display: block;
+}
+/* --- 💡 弹窗定位修复：强制屏幕正中心 --- */
+.modal-mask {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(10rpx);
+  z-index: 10000;
+  display: flex !important;
+  align-items: center !important; /* 垂直居中 */
+  justify-content: center !important; /* 水平居中 */
+}
+.modal-btn-row {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  margin-top: 20rpx;
+}
+.m-btn-blue {
+  background: #8FD3F4;
+  color: #4A4A4A;
+  padding: 25rpx;
+  border-radius: 50rpx;
+  text-align: center;
+  font-weight: 900;
+  border: 4rpx solid #4A4A4A;
+  box-shadow: 0 10rpx 0 #6FBEDF;
+}
+.m-btn-white {
+  background: #FFF;
+  color: #4A4A4A;
+  padding: 25rpx;
+  border-radius: 50rpx;
+  text-align: center;
+  font-weight: 900;
+  border: 4rpx solid #4A4A4A;
+  box-shadow: 0 10rpx 0 #E8E1D5;
+}
+.modal-hint { font-size: 20rpx; color: #bdc3c7; text-align: center; display: block; margin-top: 30rpx; font-weight: bold; }
+/* 弹窗内的标签切换 */
+/* 弹窗内的标签切换 */
+.pop-tab-header {
+  display: flex;
+  background: #F1F2F6;
+  border-bottom: 4rpx solid #4A4A4A;
+  border-radius: 40rpx 40rpx 0 0;
+  overflow: hidden;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 25rpx 0;
+  font-size: 26rpx;
+  font-weight: 900;
+  color: #95a5a6;
+  transition: all 0.2s;
+}
+
+.tab-item.active {
+  background: #FFF;
+  color: #0984E3;
+  position: relative;
+}
+
+/* 选中状态的小三角提示 */
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 10rpx solid transparent;
+  border-right: 10rpx solid transparent;
+  border-bottom: 10rpx solid #4A4A4A;
+}
+
+.card-body-inner {
+  padding: 40rpx 50rpx 50rpx;
+}
+/* 💡 家长端刷新小贴纸样式 */
+.refresh-cloud-tiny {
+  background: #E3F2FD;
+  color: #0984E3;
+  border: 3rpx solid #4A4A4A;
+  padding: 0 15rpx;
+  height: 45rpx; /* 对齐 ID 标签高度 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  font-size: 18rpx;
+  font-weight: 900;
+  box-shadow: 4rpx 4rpx 0 #E8E1D5;
+}
+
+/* 按钮点击物理缩放反馈 */
+.btn-press {
+  transform: translateY(4rpx);
+  box-shadow: none !important;
+}
+/* 家校来源角标：精准定位在卡片左上角 */
+.source-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 4rpx 15rpx;
+  font-size: 18rpx;
+  font-weight: 900;
+  border-radius: 35rpx 0 20rpx 0; /* 撕纸感圆角 */
+  border-right: 3rpx solid #4A4A4A;
+  border-bottom: 3rpx solid #4A4A4A;
+  z-index: 5;
+}
+
+.source-tag.home { background: #FF7675; color: #FFF; }
+.source-tag.school { background: #8FD3F4; color: #4A4A4A; }
+
+/* 修正卡片高度，给角标留出视觉空间 */
+.task-item-card {
+  padding-top: 55rpx !important;
+}

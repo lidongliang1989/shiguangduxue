@@ -1,0 +1,790 @@
+/* --- 1. 基础容器与背景 --- */
+.main-screen { min-height: 100vh; position: relative; background: #FDF7ED; }
+.global-wallpaper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; opacity: 0.8; }
+.safe-area-layout { position: relative; z-index: 10; height: 100vh; display: flex; flex-direction: column; padding: 20rpx 40rpx 0; box-sizing: border-box; }
+
+/* --- 2. 顶部切换条 --- */
+.top-nav-bar { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  padding: 10rpx 40rpx; /* 移除巨大的 margin-top */
+  background: rgba(253, 247, 237, 0.9);
+  position: relative;
+  z-index: 100;
+}
+.btn-switch-parent { 
+  background: #FF7675; border: 4rpx solid #4A4A4A; padding: 12rpx 30rpx; 
+  border-radius: 40rpx 15rpx; font-size: 26rpx; font-weight: 900; color: #FFF; 
+  box-shadow: 8rpx 8rpx 0 #E8E1D5; 
+}
+.unbind-link { font-size: 22rpx; color: #bdc3c7; text-decoration: underline; font-weight: bold; }
+
+/* --- 3. 教师核心卡片 --- */
+.teacher-info-card { 
+  background: #FFF; border: 4rpx solid #4A4A4A; border-radius: 40rpx; 
+  padding: 35rpx; box-shadow: 12rpx 12rpx 0 #E8E1D5; 
+  margin-bottom: 10rpx !important; /* 💡 极小间距 */
+}
+.card-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25rpx; }
+.class-id-tag { background: #E3F2FD; border: 3rpx solid #4A4A4A; padding: 6rpx 20rpx; border-radius: 12rpx; font-size: 24rpx; font-weight: 900; }
+.class-status-badge { font-size: 18rpx; color: #0984E3; font-weight: 900; background: #E3F2FD; padding: 4rpx 12rpx; border-radius: 8rpx; border: 2rpx solid #0984E3; }
+
+.class-name-txt { font-size: 48rpx; font-weight: 900; color: #4A4A4A; display: block; }
+.student-stats { margin-top: 10rpx; }
+.s-count { font-size: 22rpx; color: #7f8c8d; font-weight: bold; }
+
+.audit-trigger-bar {
+  margin-top: 35rpx; background: #F8F9FA; border: 3rpx solid #4A4A4A;
+  border-radius: 25rpx; padding: 25rpx 30rpx; display: flex; align-items: center;
+}
+.has-pending { border-color: #FF7675; background: #FFF0F0; }
+.audit-label { font-size: 28rpx; font-weight: 900; color: #4A4A4A; }
+.red-dot-count {
+  background: #FF7675; color: #FFF; min-width: 38rpx; height: 38rpx;
+  border-radius: 19rpx; display: flex; align-items: center; justify-content: center;
+  font-size: 22rpx; font-weight: 900; margin-left: 15rpx; border: 2rpx solid #4A4A4A;
+}
+.arrow-hint { font-size: 22rpx; color: #95a5a6; margin-left: auto; font-weight: bold; }
+
+/* --- 4. 作业列表 --- */
+.task-scroll {
+  flex: 1;
+  width: 100%;
+  padding-top: 0 !important;
+}
+.section-title-wrap { 
+  margin-top: 0 !important; 
+  margin-bottom: 10rpx !important; 
+}
+.title-sticker-blue {
+  background: #8FD3F4; border: 4rpx solid #4A4A4A; padding: 12rpx 35rpx;
+  font-size: 28rpx; font-weight: 900; border-radius: 50rpx 15rpx 40rpx 10rpx;
+  box-shadow: 6rpx 6rpx 0 #E8E1D5; color: #4A4A4A; display: inline-block;
+}
+
+.class-task-card {
+  position: relative;
+  background: #FFFFFF !important;
+  /* 强行找回黑边框 */
+  border: 4rpx solid #4A4A4A !important; 
+  border-radius: 35rpx !important;
+  padding: 30rpx !important;
+  margin-bottom: 30rpx !important;
+  /* 强行找回硬投影 */
+  box-shadow: 10rpx 10rpx 0 #E8E1D5 !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.item-close-btn {
+  position: absolute;
+  top: -15rpx;
+  right: -15rpx;
+  width: 46rpx;
+  height: 46rpx;
+  background: #FF7675; /* 红色 */
+  color: #FFFFFF;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: 900;
+  border: 4rpx solid #4A4A4A;
+  box-shadow: 2rpx 2rpx 0 #4A4A4A;
+  z-index: 10;
+}
+/* 聚合标签样式 */
+.batch-tag {
+  display: inline-block;
+  background: #FFFBE6;
+  border: 2rpx solid #4A4A4A;
+  font-size: 16rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  margin-bottom: 5rpx;
+  font-weight: 900;
+}
+.t-card-body { display: flex; justify-content: space-between; align-items: center; }
+.t-name { font-size: 36rpx; font-weight: 900; color: #4A4A4A; display: block; margin-bottom: 6rpx; }
+.t-meta { font-size: 20rpx; color: #bdc3c7; font-weight: bold; }
+.btn-edit-mini { 
+  background: #FFF; border: 3rpx solid #4A4A4A; padding: 10rpx 25rpx; border-radius: 15rpx;
+  font-size: 24rpx; font-weight: 900; box-shadow: 4rpx 4rpx 0 #E8E1D5;
+}
+
+/* --- 5. 底部发布 --- */
+.footer-action-bar {
+  position: fixed; bottom: 0; left: 0; width: 100%; padding: 40rpx 60rpx 80rpx;
+  background: linear-gradient(to top, #FDF7ED 80%, transparent); box-sizing: border-box; z-index: 1000;
+}
+.btn-primary-blue {
+  background: #8FD3F4; color: #4A4A4A; height: 110rpx; display: flex;
+  align-items: center; justify-content: center; border-radius: 60rpx 20rpx;
+  border: 4rpx solid #4A4A4A; font-size: 36rpx; font-weight: 900;
+  box-shadow: 0 12rpx 0 #6FBEDF;
+}
+
+/* --- 6. 审核弹窗面板 --- */
+.modal-mask {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(0, 0, 0, 0.6) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 99999 !important; /* 💡 必须是全场最高 */
+  backdrop-filter: blur(10rpx);
+}
+.audit-panel { 
+  width: 650rpx; 
+  max-height: 80vh; /* 核心：最高占屏幕80% */
+  background: #FFF; 
+  border: 5rpx solid #4A4A4A; 
+  border-radius: 40rpx; 
+  overflow: hidden; 
+  box-shadow: 15rpx 15rpx 0 #4A4A4A; 
+  display: flex;
+  flex-direction: column; /* 纵向排列 */
+}
+.audit-scroll { 
+  flex: 1; /* 自动撑开 */
+  padding: 30rpx; 
+  box-sizing: border-box; 
+  background: #FDF7ED;
+}
+.panel-header { padding: 30rpx 40rpx; border-bottom: 4rpx dashed #E8E1D5; display: flex; justify-content: space-between; font-weight: 900; font-size: 34rpx; background: #FDF7ED; }
+.audit-scroll { max-height: 650rpx; padding: 30rpx; box-sizing: border-box; }
+.audit-item-card {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 25rpx; border: 3rpx solid #4A4A4A; border-radius: 25rpx; margin-bottom: 20rpx; background: #FFFBE6;
+}
+.s-name { font-size: 32rpx; font-weight: 900; display: block; color: #4A4A4A; }
+.s-no { font-size: 22rpx; color: #95a5a6; font-weight: bold; }
+.btn-approve-ink {
+  background: #2ecc71; color: #FFF; padding: 12rpx 28rpx; border-radius: 15rpx;
+  font-size: 24rpx; font-weight: 900; border: 3rpx solid #4A4A4A; box-shadow: 0 6rpx 0 #27ae60;
+}
+/* --- 7. 动画与其它 --- */
+@keyframes shake { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+.ani-shake { animation: shake 0.6s infinite ease-in-out; }
+.ani-float { animation: float 4s infinite ease-in-out; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10rpx); } }
+.btn-press { transform: translateY(6rpx); box-shadow: none !important; }
+.empty-holder-card {
+  text-align: center;
+  padding: 60rpx 0;
+  color: #B2BEC3;
+  font-size: 26rpx;
+  font-weight: bold;
+  border: 4rpx dashed #E8E1D5;
+  border-radius: 30rpx;
+  background: rgba(255, 255, 255, 0.5);
+  margin-top: -30rpx !important; /* 💡 负边距强行吸附到标题下方 */
+}
+.empty-img { width: 120rpx; margin-bottom: 20rpx; opacity: 0.6; }
+.safe-bottom-padding { height: 250rpx; }
+/* 💡 补全：查看作业按钮样式 (天蓝色系) */
+.btn-view-mini {
+  background: #E3F2FD;
+  border: 3rpx solid #4A4A4A;
+  padding: 10rpx 25rpx;
+  border-radius: 15rpx;
+  font-size: 24rpx;
+  font-weight: 900;
+  color: #0984E3;
+  box-shadow: 4rpx 4rpx 0 #E8E1D5;
+  margin-right: 15rpx;
+}
+
+/* 💡 补全：花名册学生贴纸网格 */
+.roster-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+}
+
+.student-sticker {
+  background: #FFF;
+  border: 3rpx solid #4A4A4A;
+  border-radius: 20rpx;
+  padding: 20rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 6rpx 6rpx 0 #E8E1D5;
+}
+
+.student-sticker.done {
+  background: #E8FCF0; /* 已交变绿 */
+  border-color: #84FAB0;
+}
+
+.student-sticker.not-done {
+  opacity: 0.6;
+}
+
+.s-name { font-size: 28rpx; font-weight: 900; color: #4A4A4A; }
+.s-status { font-size: 18rpx; margin-top: 5rpx; font-weight: bold; }
+
+/* 💡 补全：作业详情里的九宫格样式 */
+.v-img-grid { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 15rpx; }
+.p-thumb { width: 160rpx; height: 160rpx; border-radius: 12rpx; border: 3rpx solid #4A4A4A; }
+/* --- 1. 作业卡片按钮：对齐家长端 --- */
+.item-actions { display: flex; gap: 15rpx; }
+
+.view-task-btn { 
+  background: #E3F2FD; border: 3rpx solid #4A4A4A; padding: 10rpx 25rpx; 
+  border-radius: 15rpx; font-size: 24rpx; font-weight: 900; color: #0984E3; 
+  box-shadow: 4rpx 4rpx 0 #E8E1D5; 
+}
+
+.edit-btn-pill { 
+  background: #FFFFFF; border: 3rpx solid #4A4A4A; padding: 10rpx 25rpx; 
+  border-radius: 15rpx; font-size: 24rpx; font-weight: 900; color: #4A4A4A; 
+  box-shadow: 4rpx 4rpx 0 #E8E1D5; 
+}
+
+/* --- 2. 家庭弹窗专用样式 --- */
+.pop-card-v2 { width: 580rpx; background: #FFF; border: 5rpx solid #4A4A4A; border-radius: 60rpx; padding: 80rpx 50rpx 50rpx; position: relative; box-shadow: 15rpx 15rpx 0 #4A4A4A; }
+
+.pop-seal { position: absolute; top: -40rpx; left: 50%; transform: translateX(-50%); color: #FFF; padding: 12rpx 40rpx; border-radius: 40rpx; font-weight: 900; border: 4rpx solid #4A4A4A; font-size: 24rpx; }
+.pop-seal.red { background: #FF7675; }
+
+.pop-t { font-size: 38rpx; font-weight: 900; display: block; text-align: center; margin-bottom: 40rpx; color: #4A4A4A; }
+
+.i-label { font-size: 22rpx; font-weight: 900; color: #A0937D; margin-bottom: 15rpx; display: block; text-align: center; }
+
+
+/* 标签切换栏 */
+.pop-tab-header {
+  display: flex;
+  background: #F1F2F6;
+  border-bottom: 4rpx solid #4A4A4A;
+  border-radius: 40rpx 40rpx 0 0;
+  overflow: hidden;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 25rpx 0;
+  font-size: 26rpx;
+  font-weight: 900;
+  color: #95a5a6;
+  transition: all 0.2s;
+}
+
+.tab-item.active {
+  background: #FFF;
+  color: #FF7675; /* 选中时变红 */
+  position: relative;
+}
+
+/* 选中时底部小三角 */
+.tab-item.active::after {
+  content: ''; position: absolute; bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  border-left: 10rpx solid transparent;
+  border-right: 10rpx solid transparent;
+  border-bottom: 10rpx solid #4A4A4A;
+}
+
+.card-body-inner {
+  padding: 50rpx;
+  background: #FFF;
+  border-radius: 0 0 50rpx 50rpx;
+}
+
+/* 奶油黄手绘输入框 */
+.pop-i {
+  background: #FDF7ED !important;
+  border: 4rpx solid #4A4A4A !important;
+  border-radius: 20rpx;
+  height: 95rpx;
+  padding: 0 30rpx;
+  margin-top: 10rpx;
+  margin-bottom: 30rpx;
+  font-size: 34rpx;
+  font-weight: 900;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 红色大按钮 */
+.pop-btn-main {
+  background: #FF7675;
+  color: #FFF;
+  text-align: center;
+  padding: 28rpx;
+  border-radius: 50rpx;
+  font-weight: 900;
+  border: 4rpx solid #4A4A4A;
+  box-shadow: 0 10rpx 0 #D45D5C;
+  font-size: 34rpx;
+}
+
+.modal-hint {
+  font-size: 20rpx;
+  color: #bdc3c7;
+  text-align: center;
+  display: block;
+  margin-top: 30rpx;
+  font-weight: bold;
+}
+
+.modal-hint-txt { font-size: 20rpx; color: #bdc3c7; text-align: center; display: block; margin-top: 30rpx; font-weight: bold; }
+.school-name-sm {
+  font-size: 24rpx;
+  color: #95a5a6;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* 💡 名字太长显示省略号 */
+  max-width: 500rpx;
+}
+.class-name-txt {
+  font-size: 48rpx; /* 班级名保持醒目 */
+  font-weight: 900;
+  color: #4A4A4A;
+  display: block;
+  margin-bottom: 10rpx;
+}
+.class-title-row {
+  display: flex;
+  align-items: center;
+  gap: 15rpx;
+}
+.btn-more-classes {
+  background: #FFFBE6;
+  border: 3rpx solid #4A4A4A;
+  font-size: 20rpx;
+  padding: 6rpx 15rpx;
+  border-radius: 10rpx;
+  font-weight: 900;
+  box-shadow: 4rpx 4rpx 0 #E8E1D5;
+  position: relative;
+  z-index: 10;
+}
+.btn-list-only {
+  background: #E3F2FD;
+  border: 4rpx solid #4A4A4A;
+  padding: 20rpx;
+  border-radius: 20rpx;
+  font-weight: 900;
+  font-size: 28rpx;
+  text-align: center;
+  margin-top: 10rpx;
+}
+/* 顶部右侧链接组 */
+.nav-right-links {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.nav-link-btn {
+  font-size: 22rpx;
+  color: #0984E3; /* 链接蓝 */
+  font-weight: 900;
+  text-decoration: underline;
+}
+/* 1. 顶部加入班级新按钮样式 */
+.btn-join-sticker {
+  background: #FFF;
+  border: 3rpx solid #4A4A4A;
+  padding: 8rpx 20rpx;
+  border-radius: 12rpx;
+  font-size: 22rpx;
+  font-weight: 900;
+  color: #0984E3;
+  box-shadow: 4rpx 4rpx 0 #E8E1D5;
+  margin-right: 10rpx;
+  display: flex;
+  align-items: center;
+}
+
+/* 2. 💡 重点修复：弹窗顶部 JOIN 标签的 UI */
+.pop-seal.blue {
+  background: #8FD3F4 !important; /* 强制加上天蓝色底色 */
+  color: #4A4A4A !important;
+  border: 4rpx solid #4A4A4A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50rpx; /* 锁定高度确保居中 */
+  box-sizing: border-box;
+}
+
+/* 3. 确保弹窗内的输入框高度和间距舒适 */
+.pop-card-v2 .pop-i {
+  margin-top: 10rpx;
+  margin-bottom: 30rpx;
+}
+/* 班级列表每一行的样式 */
+.class-item-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25rpx;
+  background: #FFFBE6;
+  border: 3rpx solid #4A4A4A;
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 4rpx 4rpx 0 #E8E1D5;
+}
+
+.c-info-box {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.c-name { font-size: 30rpx; font-weight: 900; color: #4A4A4A; }
+.c-sch { font-size: 20rpx; color: #95a5a6; font-weight: bold; }
+
+.btn-enter-mini {
+  font-size: 20rpx;
+  font-weight: 900;
+  color: #0984E3;
+  border: 2rpx solid #0984E3;
+  padding: 6rpx 15rpx;
+  border-radius: 10rpx;
+}
+
+.no-class-placeholder {
+  text-align: center;
+  padding: 20rpx;
+  font-size: 22rpx;
+  color: #bdc3c7;
+  font-weight: bold;
+}
+.class-picker-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 25rpx;
+  background: #FDF7ED;
+  border: 3rpx solid #4A4A4A;
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 4rpx 4rpx 0 #E8E1D5;
+}
+.class-picker-row .c-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+/* 班级名称 */
+.class-picker-row .c-name {
+  font-size: 30rpx;
+  font-weight: 900;
+  color: #4A4A4A;
+  display: block;
+  margin-bottom: 5rpx;
+}
+.class-picker-row .c-sch { font-size: 18rpx; color: #999; font-weight: bold; }
+.class-picker-row .c-arrow { font-size: 22rpx; color: #0984E3; font-weight: 900; }
+.btn-group-mini {
+  display: flex;
+  gap: 10rpx;
+}
+.btn-manage-auth {
+  background: #FFF;
+  border: 3rpx solid #4A4A4A;
+  font-size: 20rpx;
+  padding: 6rpx 15rpx;
+  border-radius: 10rpx;
+  font-weight: 900;
+  color: #FF7675; /* 红色警告色 */
+  box-shadow: 4rpx 4rpx 0 #E8E1D5;
+}
+.auth-section {
+  margin: 30rpx 0;
+}
+.staff-list-scroll {
+  max-height: 450rpx;
+  margin-top: 20rpx;
+  padding: 10rpx 0;
+}
+.staff-item {
+  display: flex; align-items: center; padding: 25rpx;
+  background: #FDF7ED; border: 3rpx solid #4A4A4A;
+  border-radius: 20rpx; margin-bottom: 15rpx;
+  position: relative; transition: 0.2s;
+}
+.staff-item.active {
+  background: #FFF; border-color: #0984E3;
+  box-shadow: 0 0 15rpx rgba(9, 132, 227, 0.2);
+}
+.staff-avatar {
+  width: 60rpx; height: 60rpx; background: #8FD3F4;
+  border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-weight: 900; font-size: 28rpx;
+  border: 3rpx solid #4A4A4A; margin-right: 20rpx;
+}
+.staff-name { font-size: 32rpx; font-weight: 900; color: #4A4A4A; }
+.staff-check {
+  margin-left: auto; color: #0984E3; font-weight: 900; font-size: 36rpx;
+}
+.empty-staff {
+  text-align: center; padding: 40rpx 0; font-size: 24rpx;
+  color: #bdc3c7; line-height: 1.6; font-weight: bold;
+}
+/* 💡 权限管理按钮容器补全 */
+.modal-btn-row {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  margin-top: 30rpx;
+  padding: 0 40rpx;
+}
+
+/* 蓝色按钮 */
+.m-btn-blue {
+  background: #8FD3F4 !important;
+  color: #4A4A4A !important;
+  height: 90rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50rpx;
+  font-weight: 900;
+  font-size: 30rpx;
+  border: 4rpx solid #4A4A4A;
+  box-shadow: 0 8rpx 0 #6FBEDF;
+}
+
+/* 白色按钮 */
+.m-btn-white {
+  background: #FFFFFF !important;
+  color: #4A4A4A !important;
+  height: 90rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50rpx;
+  font-weight: 900;
+  font-size: 30rpx;
+  border: 4rpx solid #4A4A4A;
+  box-shadow: 0 8rpx 0 #E8E1D5;
+}
+/* 身份标签样式微调 */
+.identity-tag-creator {
+  color: #FF7675;
+  background: rgba(255, 118, 117, 0.05);
+}
+/* 选中项的高亮样式 */
+.staff-item.active {
+  border-color: #0984E3 !important;
+  background: #FFF !important;
+  box-shadow: 6rpx 6rpx 0 #0984E3 !important;
+}
+/* 列表中解绑按钮的基础样式 */
+.unbind-action-btn {
+  width: 120rpx;
+  height: 60rpx;
+  font-size: 22rpx;
+  background: #FFF;
+  border: 3rpx solid #FF7675;
+  color: #FF7675;
+  border-radius: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  box-shadow: 2rpx 2rpx 0 #FF7675;
+  transition: all 0.1s;
+}
+
+.unbind-action-btn:active {
+  transform: translate(2rpx, 2rpx);
+  box-shadow: none;
+}
+/* --- 💡 优化：极简精致化身份标签 --- */
+
+
+/* 2. 协作标签（链接蓝） */
+.identity-tag-joiner {
+  color: #0984E3;
+  background: rgba(9, 132, 227, 0.05);
+}
+.identity-tag-creator, .identity-tag-joiner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  
+  height: 32rpx;        /* 框的高度 */
+  font-size: 18rpx;     /* 字的大小 */
+  border: 2rpx solid currentColor;
+  
+  /* --- 💡 核心：手动拨正高低看这里 --- */
+  padding-bottom: 5rpx; /* 如果字靠下了，就加底边距把字往上顶 */
+  /* padding-top: 2rpx;    如果字靠上了，就加顶边距把字往下压 */
+  /* -------------------------------- */
+  
+  line-height: 1;
+  box-sizing: border-box; /* 保证加了padding框也不会变大 */
+  border-radius: 4rpx;
+  margin-left: 12rpx;
+}
+/* 3. 辅助：确保父容器垂直居中 */
+.class-picker-row .c-info view {
+  display: flex;
+  align-items: center;
+  height: 32rpx;
+  line-height: 32rpx;
+}
+.title-sticker-gray {
+  background: #A0937D !important; /* 复古沙色/灰色 */
+  border: 4rpx solid #4A4A4A !important;
+  padding: 12rpx 35rpx !important;
+  font-size: 28rpx !important;
+  font-weight: 900 !important;
+  /* 手绘感不对称圆角 */
+  border-radius: 50rpx 15rpx 40rpx 10rpx / 15rpx 40rpx 10rpx 50rpx !important;
+  box-shadow: 6rpx 6rpx 0 #E8E1D5 !important;
+  color: #FFFFFF !important;
+  display: inline-block !important;
+  transform: rotate(1deg); /* 微微倾斜，更具治愈系手绘感 */
+}
+
+.yesterday-top {
+  padding: 10rpx 0;
+}
+/* --- 💡 还原48小时样式并极致瘦身 --- */
+
+.yesterday-grid-style {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15rpx;
+}
+
+.mini-stu-card {
+  background: #FFF;
+  border: 3rpx solid #4A4A4A;
+  border-radius: 15rpx;
+  padding: 10rpx 15rpx; /* 💡 极小内边距 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 4rpx 4rpx 0 #E8E1D5;
+  min-height: 90rpx; /* 💡 锁定紧凑高度，防止变大正方形 */
+}
+
+.stu-name-text {
+  font-size: 26rpx;
+  font-weight: 900;
+  color: #4A4A4A;
+  line-height: 1.2; /* 压缩行高 */
+}
+
+.stu-no-text {
+  font-size: 18rpx;
+  color: #A0937D;
+  font-weight: bold;
+  margin-top: 2rpx; /* 💡 名字和学号几乎挨在一起 */
+  line-height: 1;
+}
+
+.stu-status-bar {
+  margin-top: 6rpx;
+  font-size: 18rpx;
+  font-weight: 900;
+  color: #BDC3C7;
+}
+
+/* 状态颜色适配 */
+.mini-stu-card.done { background: #E8FCF0; border-color: #2ECC71; }
+.mini-stu-card.done .stu-status-bar { color: #27AE60; }
+
+.mini-stu-card.started { background: #FFFBE6; border-color: #F1C40F; }
+.mini-stu-card.started .stu-status-bar { color: #F39C12; }
+
+.mini-stu-card.not-done { opacity: 0.8; }
+/* 💡 管理员专属标签 (橘黄色调) */
+.identity-tag-admin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30rpx;
+  padding: 0 10rpx;
+  font-size: 18rpx;
+  font-weight: 900;
+  border-radius: 6rpx;
+  margin-left: 12rpx;
+  box-sizing: border-box;
+  color: #F39C12; /* 橘黄色 */
+  border: 2rpx solid #F39C12;
+  background: rgba(243, 156, 18, 0.05);
+}
+/* 💡 修复：让取消文字变成一个精致的次级按钮 */
+.m-btn-cancel {
+  margin-top: 30rpx;
+  background: #FFFFFF !important;
+  border: 3rpx solid #4A4A4A !important;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 40rpx;
+  font-size: 26rpx;
+  font-weight: 900;
+  color: #95a5a6 !important;
+  box-shadow: 4rpx 4rpx 0 #E8E1D5;
+  text-decoration: none !important; /* 去掉下划线，改用边框 */
+}
+/* 💡 微型刷新按钮样式：对齐 ID 标签高度 */
+.refresh-cloud-tiny {
+  background: #E3F2FD;
+  color: #0984E3;
+  border: 3rpx solid #4A4A4A;
+  padding: 0 15rpx;
+  height: 45rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  font-size: 18rpx;
+  font-weight: 900;
+  box-shadow: 4rpx 4rpx 0 #E8E1D5;
+}
+/* 💡 修复录制按钮文字错位 */
+.v-m-btn {
+  width: 200rpx !important;
+  height: 200rpx !important;
+  background: #F1F2F6;
+  border-radius: 50% !important;
+  border: 8rpx solid #4A4A4A !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.1s;
+  padding: 0 !important;
+}
+
+.v-m-btn.recording {
+  background: #FF7675 !important;
+  transform: scale(1.05);
+}
+
+.v-m-icon {
+  font-size: 60rpx !important;
+  line-height: 1 !important;
+  margin-bottom: 10rpx;
+}
+
+/* 强制重置文字样式 */
+.v-m-btn text {
+  font-size: 28rpx !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  display: block !important;
+}

@@ -1,0 +1,82 @@
+/* 全局视觉基础 */
+page {
+  background-color: #FDF7ED; /* 燕麦色/奶油黄 */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #4A4A4A;
+}
+
+/* 统一硬投影卡片 */
+.tiny-card {
+  background: #FFF;
+  border: 4rpx solid #4A4A4A;
+  box-shadow: 10rpx 10rpx 0 #E8E1D5;
+  border-radius: 30rpx 60rpx 25rpx 50rpx; /* 不规则手绘感 */
+}
+
+/* 呼吸动画 */
+@keyframes breathing {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.ani-breathing { animation: breathing 3.5s infinite ease-in-out; }
+
+/* 悬浮动画 */
+@keyframes floating {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10rpx); }
+}
+.ani-float { animation: floating 4s infinite ease-in-out; }
+
+/* 点击反馈 */
+.btn-press { transform: scale(0.96) translate(2rpx, 2rpx); box-shadow: 4rpx 4rpx 0 #E8E1D5 !important; }
+/** app.wxss 全局适配补丁 **/
+
+/* 1. 基础容器：无论什么屏幕，先占满全屏 */
+.safe-area-layout {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* 2. 💡 官方适配核心：当屏幕宽度 > 高度时（横屏状态） */
+@media screen and (orientation: landscape) {
+  .safe-area-layout {
+    /* 
+      关键逻辑：横屏下限制内容宽度。
+      按照官方文档建议，大屏横屏时，限制宽度为屏幕高度的 60%-70% 左右。
+      这样 rpx 的计算基准就会缩减到和手机差不多，按钮就不会被挤出去了。
+    */
+    max-width: 60vh; 
+    margin: 0 auto; 
+    position: relative;
+    background: #FDF7ED; /* 保持燕麦色底色 */
+    box-shadow: 0 0 40rpx rgba(0,0,0,0.1); /* 增加边缘立体感 */
+  }
+
+  /* 物理修正：横屏下背景图依然全屏 */
+  .global-wallpaper {
+    width: 100vw !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+
+  /* 物理修正：横屏下底部固定条限宽并居中 */
+  .footer-fixed-bar, .footer-action-bar, .action-footer {
+    max-width: 60vh !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+}
+
+/* 3. 💡 官方适配核心：当屏幕宽度很大（iPad 竖屏） */
+@media screen and (min-width: 768px) and (orientation: portrait) {
+  /* 
+    iPad 竖屏时，虽然全屏显示，但我们要防止内容太散。
+    文档建议增加左右内边距。
+  */
+  .safe-area-layout {
+    padding-left: 50rpx;
+    padding-right: 50rpx;
+  }
+}

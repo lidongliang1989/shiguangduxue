@@ -1,0 +1,378 @@
+<view class="main-screen">
+  <!-- 1. 背景层 -->
+  <image class="global-wallpaper" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/bg_texture.png" mode="aspectFill"></image>
+
+  <!-- 2. 主体滚动区 -->
+  <view class="safe-area-layout">
+    
+    <!-- 顶部导航栏 -->
+    <view class="top-nav-bar">
+      <view class="btn-switch-parent ani-float" bindtap="handleParentEntry">
+        <text>{{isParent ? '🏠 切换至家长端' : '➕ 开启家长身份'}}</text>
+      </view>
+      <view class="nav-right-links">
+        <view class="btn-join-sticker" bindtap="openJoinClassPop">
+          <text>+ 加入班级</text>
+        </view>
+        <text class="unbind-link" bindtap="unbind">解绑班级</text>
+      </view>
+    </view>
+
+    <!-- 教师核心信息卡片 (三级权限适配版) -->
+    <view class="teacher-info-card">
+      <view class="card-top-row">
+        <!-- 💡 核心修复：班级 ID 展示 + 刷新按钮紧随其后 -->
+        <view style="display: flex; align-items: center; gap: 15rpx;">
+          <view class="class-id-tag">🏫 班级 ID: {{passcode}}</view>
+          <!-- 刷新按钮：所有人可见 -->
+          <view class="refresh-cloud-tiny" bindtap="loadTeacherData" hover-class="btn-press">
+            <text>刷新</text>
+          </view>
+        </view>
+        
+        <view class="class-status-badge">{{managedClass.userRole === 'owner' ? '创建者模式' : (managedClass.userRole === 'admin' ? '管理员模式' : '协作模式')}}</view>
+      </view>
+      
+      <view class="class-main-info">
+        <!-- 管理者界面 -->
+        <block wx:if="{{isManager}}">
+          <text class="school-name-sm">{{managedClass.schoolName}}</text>
+          <view class="class-title-row">
+            <text class="class-name-txt">{{managedClass.className}}</text>
+            <view class="btn-group-mini">
+              <view class="btn-more-classes" bindtap="openClassList">班级列表</view>
+              <view class="btn-manage-auth" wx:if="{{isOwner}}" bindtap="openAuthModal">权限管理</view>
+            </view>
+          </view>
+          <view class="student-stats">
+            <text class="s-count">本班正式成员: {{totalStudents}} 人</text>
+          </view>
+        </block>
+        
+        <!-- 协作老师界面 -->
+        <block wx:else>
+          <view class="no-create-box">
+            <text class="tips-sm">您目前正在协作管理：</text>
+            <view class="class-title-row">
+              <text class="class-name-txt">{{joinedClasses[0].className}}{{joinedClasses.length > 1 ? ' 等多班' : ''}}</text>
+              <view class="btn-group-mini">
+                <view class="btn-more-classes" bindtap="openClassList">班级列表</view>
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+      
+      <!-- 审核入口 -->
+      <view class="audit-trigger-bar {{pendingList.length > 0 ? 'has-pending ani-shake' : ''}}" 
+            wx:if="{{isManager}}" 
+            bindtap="openAudit">
+        <text class="audit-label">入班申请审核</text>
+        <view class="red-dot-count" wx:if="{{pendingList.length > 0}}">{{pendingList.length}}</view>
+        <text class="arrow-hint">查看名单 ></text>
+      </view>
+    </view>
+
+    <!-- 班级作业区域 -->
+    <view class="section-title-wrap" style="margin-top: 40rpx; margin-bottom: 20rpx;">
+       <view class="title-sticker-blue">今日班级统一作业</view>
+    </view>
+
+    <scroll-view scroll-y class="task-scroll">
+      <!-- 今日作业列表 -->
+      <view class="class-task-card" wx:for="{{taskList}}" wx:key="_id">
+        <view class="item-close-btn" catchtap="deleteTask" data-id="{{item._id}}">×</view>
+        <view class="t-card-body">
+          <view class="t-info">
+            <view class="batch-tag" wx:if="{{item.relatedClasses.length > 1}}">多班分发</view>
+            <text class="t-name">{{item.category}}</text>
+            <text class="t-meta">{{item.limitMinutes}}分钟 | {{item.items.length}}个项</text>
+          </view>
+          <view class="item-actions">
+             <view class="view-task-btn" bindtap="viewRoster" data-item="{{item}}">查看打卡</view>
+             <view class="edit-btn-pill" bindtap="editTask" data-id="{{item._id}}">修改</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty-holder-card" wx:if="{{taskList.length === 0}}">
+        <text>今天还没发布班级作业呢 ☕</text>
+      </view>
+
+      <!-- 48小时回顾 -->
+      <block wx:if="{{yesterdayTasks.length > 0}}">
+        <view class="section-title-wrap yesterday-top" style="margin-top: 40rpx; margin-bottom: 25rpx; display: flex;">
+           <!-- 💡 核心修复：外层套上 title-sticker-gray 类 -->
+           <view class="title-sticker-gray">48小时作业回顾</view>
+        </view>
+
+        <!-- 💡 核心修复：这里的代码现在与今日作业保持一致 -->
+        <view class="class-task-card" wx:for="{{yesterdayTasks}}" wx:key="_id">
+          <!-- 1. 红色关闭按钮 -->
+          <view class="item-close-btn" catchtap="deleteTask" data-id="{{item._id}}">×</view>
+          
+          <view class="t-card-body">
+            <view class="t-info">
+              <view class="batch-tag" wx:if="{{item.relatedClasses.length > 1}}">多班分发</view>
+              <text class="t-name">{{item.category}}</text>
+              <text class="t-meta">48小时留存 | {{item.items.length}}个项</text>
+            </view>
+            
+            <view class="item-actions">
+               <!-- 2. 查看打卡按钮 -->
+               <view class="view-task-btn" bindtap="viewRoster" data-item="{{item}}">查看打卡</view>
+               <!-- 3. 修改按钮 -->
+               <view class="edit-btn-pill" bindtap="editTask" data-id="{{item._id}}">修改</view>
+            </view>
+          </view>
+        </view>
+      </block>
+      
+      <view class="safe-bottom-padding" style="height: 250rpx;"></view>
+    </scroll-view>
+
+    <!-- 底部固定发布按钮 -->
+    <view class="footer-action-bar">
+      <view class="btn-primary-blue" bindtap="goToAddTask" hover-class="btn-press">
+        + 发布全班统一作业
+      </view>
+    </view>
+  </view>
+
+  <!-- 💡 3. 弹窗层（强制外置于 Safe-Area 之外，确保 z-index 生效） -->
+
+  <!-- 权限管理弹窗 -->
+  <!-- 权限管理弹窗 (功能对等增强版) -->
+  <view class="modal-mask" wx:if="{{showAuthModal}}" bindtap="closeAuthModal" style="z-index: 99999;">
+    <view class="pop-card-v2 ani-float" catchtap="stopBubble">
+      <view class="pop-seal blue">AUTH</view>
+      <text class="pop-t">班级权限管理</text>
+      
+      <view class="auth-section-v2">
+        <text class="i-label">🚩 点击选择老师进行权限操作：</text>
+        <scroll-view scroll-y class="staff-list-scroll">
+          <view class="staff-item {{selectedStaffId === item.openid ? 'active' : ''}}" 
+                wx:for="{{staffList}}" wx:key="openid" 
+                bindtap="selectStaff" 
+                data-openid="{{item.openid}}" 
+                data-name="{{item.name}}"
+                data-isadmin="{{item.isAdmin}}">
+            <view class="staff-avatar">{{item.name[0]}}</view>
+            <view style="flex:1;">
+              <text class="staff-name">{{item.name}}</text>
+              <text wx:if="{{item.isAdmin}}" style="font-size:16rpx; color:#F39C12; border:1rpx solid #F39C12; padding:2rpx 6rpx; margin-left:10rpx; border-radius:6rpx;">管理员</text>
+            </view>
+            <view class="staff-check" wx:if="{{selectedStaffId === item.openid}}">✓</view>
+          </view>
+          
+          <view class="empty-staff" wx:if="{{staffList.length === 0}}">
+            <text>暂无协作老师 ☕</text>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 💡 操作按钮组：根据选中者的身份动态切换 -->
+      <view class="modal-btn-row" wx:if="{{selectedStaffId}}">
+        <!-- 如果是管理员 -> 显示解除；如果不是 -> 显示提拔 -->
+        <view class="m-btn-blue" wx:if="{{!selectedStaffIsAdmin}}" bindtap="handleManageAuth" data-type="add">提拔为管理员</view>
+        <view class="m-btn-white" wx:else bindtap="handleManageAuth" data-type="removeAdmin" style="color:#F39C12; border-color:#F39C12;">解除管理员权限</view>
+        
+        <!-- 彻底转让按钮（始终存在，作为最高级操作） -->
+        <view class="m-btn-white" style="color:#FF7675; border-color:#FF7675; margin-top:20rpx;" 
+              bindtap="handleManageAuth" data-type="transfer">彻底转让班级给 {{selectedStaffName}}</view>
+      </view>
+      
+      <view class="m-btn-cancel" bindtap="closeAuthModal" style="margin-top:30rpx;">取消</view>
+    </view>
+  </view>
+
+  <!-- 班级列表弹窗 -->
+  <!-- 班级列表弹窗 (全量替换) -->
+  <view class="modal-mask" wx:if="{{showClassList}}" bindtap="closeClassList" style="z-index: 99999;">
+    <view class="audit-panel tiny-card ani-float" catchtap="stopBubble">
+      <view class="panel-header">
+        <text>我管理的班级</text>
+        <view class="close-icon" bindtap="closeClassList">×</view>
+      </view>
+      <scroll-view scroll-y class="audit-scroll">
+        <!-- 班级列表弹窗中的循环项 -->
+        <view class="class-picker-row" wx:for="{{managedClasses}}" wx:key="_id">
+          <view class="c-info">
+            <text class="c-name">{{item.className}}</text>
+            <view style="display:flex; align-items:center;">
+              <text class="c-sch">{{item.schoolName}}</text>
+              <!-- 💡 细化三种身份标签 -->
+              <text wx:if="{{item.teacherId === user._openid}}" class="identity-tag-creator">创建者</text>
+              <text wx:elif="{{item.adminIds && item.adminIds.indexOf(user._openid) !== -1}}" class="identity-tag-admin">管理员</text>
+              <text wx:else class="identity-tag-joiner">协作</text>
+            </view>
+          </view>
+          <text class="id-tag-sm">ID: {{item.passcode}}</text>
+        </view>
+      </scroll-view>
+      <view style="padding: 20rpx; text-align:center; font-size:22rpx; color:#95a5a6; font-weight:bold;">
+        提示：您可以管理以上所有班级的作业
+      </view>
+    </view>
+  </view>
+
+  <!-- 入班审核弹窗 -->
+  <view class="modal-mask" wx:if="{{showAuditModal}}" bindtap="closeAudit">
+    <view class="audit-panel" catchtap="stopBubble">
+      <view class="panel-header">
+        <text>待审核名单</text>
+        <view class="close-icon" bindtap="closeAudit">×</view>
+      </view>
+      <scroll-view scroll-y class="audit-scroll">
+        <view class="audit-item-card" wx:for="{{pendingList}}" wx:key="_openid">
+          <view class="s-info">
+            <text class="s-name">{{item.studentName}}</text>
+            <text class="s-no">学号: {{item.studentNo || '-'}}</text>
+          </view>
+          <view class="btn-approve-ink" bindtap="approveStudent" data-student="{{item}}">准许入班</view>
+        </view>
+        <view class="empty-hint-text" wx:if="{{pendingList.length === 0}}" style="text-align:center; padding:40rpx; color:#bdc3c7;">暂无新申请</view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 加入新班级弹窗 -->
+  <view class="modal-mask" wx:if="{{showJoinClassPop}}" bindtap="closeJoinPop">
+    <view class="pop-card-v2 ani-float" catchtap="stopBubble">
+      <view class="pop-seal blue">JOIN</view>
+      <text class="pop-t">🏫 加入新班级</text>
+      <input class="pop-i" placeholder="输入目标班级 ID" model:value="{{newClassId}}" maxlength="8" style="background:#FDF7ED; border:4rpx solid #4A4A4A; border-radius:20rpx; height:100rpx; text-align:center; margin-bottom:30rpx; width:100%; box-sizing:border-box; font-weight:900;"/>
+      <view class="pop-btn-main" style="background:#8FD3F4; color:#4A4A4A; box-shadow: 0 10rpx 0 #6FBEDF; text-align:center; padding:28rpx; border-radius:50rpx; font-weight:900; border:4rpx solid #4A4A4A;" bindtap="submitJoinClass">确认加入</view>
+    </view>
+  </view>
+
+  <!-- 开启家长模式弹窗 -->
+  <view class="modal-mask" wx:if="{{showBindFamily}}" bindtap="closeFamilyPop">
+    <view class="pop-card-v2 ani-float" catchtap="stopBubble">
+      <view class="pop-tab-header" style="display:flex; background:#F1F2F6; border-bottom:4rpx solid #4A4A4A; border-radius:40rpx 40rpx 0 0; overflow:hidden;">
+        <view class="tab-item {{familyBindMode === 'join' ? 'active' : ''}}" bindtap="switchFamilyBindMode" data-mode="join" style="flex:1; text-align:center; padding:25rpx 0; font-size:26rpx; font-weight:900;">加入家庭</view>
+        <view class="tab-item {{familyBindMode === 'create' ? 'active' : ''}}" bindtap="switchFamilyBindMode" data-mode="create" style="flex:1; text-align:center; padding:25rpx 0; font-size:26rpx; font-weight:900;">创建新家庭</view>
+      </view>
+      <view class="card-body-inner" style="padding:50rpx; background:#FFF; border-radius:0 0 50rpx 50rpx;">
+        <view class="pop-seal red">FAMILY</view>
+        <text class="pop-t" style="display:block; text-align:center; margin-bottom:40rpx; font-weight:900; font-size:38rpx;">🏡 开启家庭模式</text>
+        <input class="pop-i" placeholder="输入 4-8 位 ID" model:value="{{newFamilyId}}" maxlength="8" style="background:#FDF7ED; border:4rpx solid #4A4A4A; border-radius:20rpx; height:100rpx; text-align:center; margin-bottom:30rpx; width:100%; box-sizing:border-box; font-weight:900;"/>
+        <view class="pop-btn-main" style="background:#FF7675; color:#FFF; text-align:center; padding:28rpx; border-radius:50rpx; font-weight:900; border:4rpx solid #4A4A4A; box-shadow: 0 10rpx 0 #D45D5C;" bindtap="submitFamilyBind">
+          {{familyBindMode === 'create' ? '立即创建家庭' : '申请加入家庭'}}
+        </view>
+      </view>
+    </view>
+  </view>
+  <!-- 💡 全量新增：多班级解绑选择弹窗 -->
+  <view class="modal-mask" wx:if="{{showUnbindModal}}" bindtap="closeUnbindModal" style="z-index: 99999;">
+    <view class="audit-panel tiny-card ani-float" catchtap="stopBubble">
+      <view class="panel-header">
+        <text>选择要解绑的班级</text>
+        <view class="close-icon" bindtap="closeUnbindModal">×</view>
+      </view>
+      <scroll-view scroll-y class="audit-scroll">
+        <view class="class-picker-row" wx:for="{{managedClasses}}" wx:key="_id">
+          <view class="c-info">
+            <text class="c-name">{{item.className}}</text>
+            <view style="display:flex; align-items:center;">
+              <text class="c-sch">{{item.schoolName}}</text>
+              <!-- 区分身份标签 -->
+              <text wx:if="{{item.teacherId === user._openid}}" style="font-size:16rpx; color:#FF7675; margin-left:10rpx; border:1rpx solid #FF7675; padding:2rpx 6rpx; border-radius:6rpx;">创建者</text>
+              <text wx:else style="font-size:16rpx; color:#0984E3; margin-left:10rpx; border:1rpx solid #0984E3; padding:2rpx 6rpx; border-radius:6rpx;">协作</text>
+            </view>
+          </view>
+          <view class="m-btn-white" 
+                style="width:120rpx; height:60rpx; font-size:22rpx; border-color:#FF7675; color:#FF7675; box-shadow: 2rpx 2rpx 0 #FF7675;"
+                bindtap="handleUnbindSelect" 
+                data-id="{{item._id}}" 
+                data-name="{{item.className}}"
+                data-iscreator="{{item.teacherId === user._openid}}">解绑</view>
+        </view>
+      </scroll-view>
+      <view style="padding: 20rpx; text-align:center; font-size:20rpx; color:#bdc3c7;">
+        注：解散创建的班级将永久清除该班所有数据
+      </view>
+    </view>
+  </view>
+  <!-- 💡 紧凑版名册弹窗 -->
+  <!-- 💡 极致瘦身版名册弹窗 -->
+  <!-- 💡 还原并优化：紧凑双列网格名册 -->
+  <view class="modal-mask" wx:if="{{showRoster}}" bindtap="closeRoster" style="z-index: 99999;">
+    <view class="audit-panel tiny-card ani-float" catchtap="stopBubble" style="width: 680rpx;">
+      <view class="panel-header">
+        <text>{{currentTaskName}} · 进度</text>
+        <view class="close-icon" bindtap="closeRoster">×</view>
+      </view>
+      
+      <scroll-view scroll-y class="audit-scroll" style="max-height: 70vh; padding: 20rpx;">
+        <view class="yesterday-grid-style">
+          <view class="mini-stu-card {{item.isAllDone ? 'done' : (item.isStarted ? 'started' : 'not-done')}}" 
+                wx:for="{{rosterList}}" wx:key="openid"
+                bindtap="{{item.isStarted ? 'viewStudentWork' : ''}}" data-openid="{{item.openid}}">
+            
+            <!-- 名字 -->
+            <text class="stu-name-text">{{item.studentName}}</text>
+            
+            <!-- 💡 学号：紧贴在名字下方，不留空白 -->
+            <text class="stu-no-text" wx:if="{{item.studentNo}}">学号: {{item.studentNo}}</text>
+            
+            <!-- 状态行 -->
+            <view class="stu-status-bar">
+              <text>{{item.isAllDone ? '全部完成' : (item.isStarted ? item.doneCount + '/' + item.totalCount : '待打卡')}}</text>
+            </view>
+
+          </view>
+        </view>
+        <view style="height: 30rpx;"></view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 💡 补全 B：学生具体作业详情查看器 -->
+  <view class="modal-mask" wx:if="{{showStudentWork}}" bindtap="closeWork" style="z-index: 100000;">
+    <view class="audit-panel tiny-card" catchtap="stopBubble" style="width:680rpx;">
+      <view class="panel-header">
+        <text>{{currentStudentName}} 的作业</text>
+        <view class="close-icon" bindtap="closeWork">×</view>
+      </view>
+      <scroll-view scroll-y class="audit-scroll" style="max-height:75vh; background:#FFF;">
+        <view class="viewer-item-box" wx:for="{{studentWorkItems}}" wx:key="index" style="margin-bottom:30rpx; border-bottom:2rpx dashed #EEE; padding-bottom:20rpx;">
+          <view style="display:flex; justify-content:space-between; margin-bottom:10rpx;">
+            <text style="font-weight:900; color:#4A4A4A;">{{item.text}}</text>
+            <text style="font-size:20rpx; color:{{item.done?'#2ecc71':'#999'}};">{{item.done?'已打卡':'未完成'}}</text>
+          </view>
+          
+          <!-- 图片展示区 -->
+          <view class="v-img-grid" wx:if="{{item.done && item.proofs && item.proofs.length > 0}}">
+            <image class="p-thumb" wx:for="{{item.proofs}}" wx:for-item="img" wx:key="*this"
+                   src="{{img}}" mode="aspectFill"
+                   catchtap="handleMediaTap" data-url="{{img}}" data-all="{{item.proofs}}" data-type="image">
+            </image>
+          </view>
+          <view wx:elif="{{item.done}}" style="font-size:22rpx; color:#bdc3c7; padding:10rpx;">✅ 孩子已手动确认</view>
+        </view>
+      </scroll-view>
+      <view class="m-btn-blue" bindtap="closeWork" style="margin:20rpx 40rpx 40rpx;">返回统计</view>
+    </view>
+  </view>
+
+  <!-- 💡 补全 C：多班发布时的选班弹窗 -->
+  <view class="modal-mask" wx:if="{{showClassPicker}}" bindtap="closeClassPicker" style="z-index: 99999;">
+    <view class="audit-panel tiny-card ani-float" catchtap="stopBubble">
+      <view class="panel-header">
+        <text>选择查看进度的班级</text>
+        <view class="close-icon" bindtap="closeClassPicker">×</view>
+      </view>
+      <scroll-view scroll-y class="audit-scroll">
+        <view class="class-picker-row" wx:for="{{pickerClasses}}" wx:key="classId" 
+              bindtap="onPickerClassTap" data-taskid="{{item.taskId}}" data-classid="{{item.classId}}">
+          <view class="c-info">
+            <text class="c-name">{{item.className}}</text>
+            <text class="c-sch">{{item.schoolName}}</text>
+          </view>
+          <view style="font-size:22rpx; color:#0984E3; font-weight:900;">查看打卡 ></view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

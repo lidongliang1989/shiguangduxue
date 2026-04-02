@@ -1,0 +1,253 @@
+<view class="main-screen">
+  <image class="global-wallpaper" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/bg_texture.png" mode="aspectFill"></image>
+
+  <view class="safe-area-layout">
+
+    <!-- 💡 核心替换：这块代码包含了刷新、家庭、兔子、班级的所有位置 -->
+<!-- 💡 核心替换：这块代码把 ID 按钮直接放到了兔子肩膀两旁，且没有冗余 -->
+    <view class="header-v5">
+      
+      <!-- 1. 左侧：家庭门牌 (上) + 刷新云朵 (下) -->
+      <view class="side-wing left-wing">
+        <!-- 家庭 ID：调整为扁平长方形 -->
+        <view class="id-sticker family-theme {{user.familyBinding ? 'active' : 'empty'}}" 
+              bindtap="{{user.familyBinding ? 'handleUnbind' : 'openBind'}}" data-type="family" hover-class="btn-press">
+          <view class="id-sticker-tag">FAMILY</view>
+          <view class="id-content-box">
+             <text class="id-txt">{{user.familyBinding ? '🏡 ' + family.passcode : '+ 绑定家庭'}}</text>
+             <text class="id-sub-txt" wx:if="{{user.familyBinding}}">家庭督学中</text>
+          </view>
+        </view>
+
+        <!-- 刷新按钮 -->
+        <view class="refresh-cloud-sticker ani-float" bindtap="loadData" hover-class="btn-press">
+          <text>刷新同步作业</text>
+        </view>
+      </view>
+
+      <!-- 2. 中间：大兔子积分中心 -->
+      <view class="center-stage">
+        <view class="rabbit-hero">
+          <image class="rabbit-img ani-breathing" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/rabbit.png" mode="widthFix"></image>
+          <view class="score-puck">
+            <text class="score-val">{{totalPoints}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 3. 右侧：班级门牌 (上) + 装饰 (下) -->
+      <view class="side-wing right-wing">
+        <!-- 班级 ID -->
+        <view class="id-sticker class-theme {{classStatus}}" 
+              bindtap="{{classStatus === 'active' ? 'handleUnbind' : (classStatus === 'pending' ? '' : 'openBind')}}" 
+              data-type="class" hover-class="btn-press">
+          <view class="id-sticker-tag">CLASS</view>
+          <block wx:if="{{classStatus === 'active'}}">
+            <text class="id-txt-sch">{{class.schoolName}}</text>
+            <text class="id-txt-cls">{{class.className}}</text>
+          </block>
+          <text class="id-txt" wx:elif="{{classStatus === 'pending'}}">⏳ 审核中</text>
+          <text class="id-txt" wx:else>+ 加入班级</text>
+        </view>
+
+        <!-- 加油鸭装饰 -->
+        <view class="cheer-sticker">
+          <text class="cheer-txt">加油打卡\n奖励多多\n点击左右标签\n可解绑</text>
+        </view>
+      </view>
+
+    </view>
+    <view class="task-list-v4">
+      
+      <!-- 💡 今日作业：迷你小猫 -->
+      <view class="animal-title-mini">
+        <view class="mini-sign-box ani-float">
+          <image class="mini-pet-img" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/cat_sign1.png" mode="widthFix"></image>
+          <view class="mini-text-overlay cat-fix">
+            <text>今日作业</text>
+          </view>
+        </view>
+        <view class="title-decor">● 冲鸭！✨</view>
+      </view>
+
+      <view class="v4-grid">
+        <view class="v4-card {{item.allDone ? 'is-done' : ''}}" wx:for="{{todayTasks}}" wx:key="_id" bindtap="openDetail" data-index="{{index}}" data-type="today">
+          
+          <!-- 💡 新增：左上角家校角标 -->
+          <view class="card-type-tag {{item.type === 'class' ? 'blue' : 'red'}}">
+            {{item.type === 'class' ? '校' : '家'}}
+          </view>
+
+          <view class="v4-icon">{{item.allDone ? '🌟' : '📖'}}</view>
+          <text class="v4-title">{{item.category}}</text>
+          <text class="v4-prog">{{item.doneCount}}/{{item.items.length}}项</text>
+          <view class="v4-btn">{{item.allDone ? '完成啦' : '做作业 >'}}</view>
+          <image class="v4-stamp" wx:if="{{item.allDone}}" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/stamp.png"></image>
+        </view>
+      </view>
+      <view class="paw-trail-divider" wx:if="{{yesterdayTasks.length > 0}}">
+        <view class="trail-line"></view>
+        <view class="paw-print p1">🐾</view>
+        <view class="paw-print p2">🐾</view>
+        <view class="paw-print p3">🐾</view>
+      </view>
+      
+      <view class="v4-empty" wx:if="{{todayTasks.length === 0}}">
+        <image class="v4-empty-img" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/bird_sign_sleep1.png" mode="aspectFit"></image>
+        <text class="v4-empty-txt">暂无作业，快去玩吧</text>
+      </view>
+
+      <!-- 💡 48小时回顾：迷你小狗 -->
+      <block wx:if="{{yesterdayTasks.length > 0}}">
+        <view class="animal-title-mini sub-up">
+          <view class="mini-sign-box ani-float" style="animation-delay: 0.5s;">
+            <image class="mini-pet-img" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/dog_sign2.png" mode="widthFix"></image>
+            <view class="mini-text-overlay dog-fix">
+              <text>48小时回顾</text>
+            </view>
+          </view>
+          <view class="title-decor">● 你真棒！👍</view>
+        </view>
+
+        <view class="v4-grid">
+          <!-- 💡 找到48小时回顾的循环部分替换为这段 -->
+          <view class="v4-card yesterday {{item.allDone ? 'is-done' : ''}}" wx:for="{{yesterdayTasks}}" wx:key="_id" bindtap="openDetail" data-index="{{index}}" data-type="yesterday">
+            
+            <!-- 💡 新增：左上角家校角标 -->
+            <view class="card-type-tag {{item.type === 'class' ? 'blue' : 'red'}}">
+              {{item.type === 'class' ? '校' : '家'}}
+            </view>
+
+            <view class="v4-icon">{{item.allDone ? '🌟' : '📖'}}</view>
+            <text class="v4-title">{{item.category}}</text>
+            <text class="v4-prog">昨天得了 {{item.doneCount}} 分</text>
+            
+            <image class="v4-stamp" wx:if="{{item.allDone}}" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/stamp.png"></image>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 详情详情弹窗 (💡 优化紧凑版) -->
+  <view class="modal-full-mask" wx:if="{{showDetail}}" bindtap="closeDetail">
+    <view class="detail-panel-card" catchtap="stopBubble">
+      
+      <!-- 吸顶栏 -->
+      <view class="panel-header-sticky">
+        <view class="subject-badge-big">{{activeTask.category}}</view>
+        <view class="btn-close-rect" bindtap="closeDetail">关闭</view>
+      </view>
+      
+      <!-- 计时条 -->
+      <view class="timer-box-rect">
+        <!-- 左侧：图标和文字 -->
+        <view class="timer-l">
+          <image class="clock-icon-s" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/clock.png"></image>
+          <text>限时完成</text>
+        </view>
+        
+        <!-- 中间：数字盒子 -->
+        <view class="timer-c">
+          <view class="digital-num-box">
+            <text class="{{isUrgent ? 'urgent-shake' : ''}}">{{timeLeft}}</text>
+          </view>
+        </view>
+
+        <!-- 右侧：唯一的按钮区域 -->
+        <view class="timer-r">
+          <view class="btn-start-small {{(activeTask.startTime || timeLeft === '挑战结束') ? 'locked' : ''}}" 
+                bindtap="{{(!activeTask.startTime && timeLeft !== '挑战结束') ? 'startContract' : ''}}">
+            {{timeLeft === '挑战结束' ? '已结束' : (activeTask.startTime ? '计时中' : '开始')}}
+          </view>
+        </view>
+      </view>
+      
+      <!-- 💡 家长嘱托资料卡：大幅上提 -->
+      <view class="guide-section-box-tight">
+        <view class="guide-title-row-min">
+          <text class="g-icon">📢</text><text class="g-txt">听听家长的嘱托</text>
+        </view>
+        <scroll-view scroll-x class="voice-scroll-min">
+          <view class="v-capsule-min {{nowPlayingVoice === item.url ? 'is-playing' : ''}}" 
+                wx:for="{{activeTask.voiceList}}" wx:key="index" bindtap="playVoice" data-url="{{item.url}}">
+            <image class="v-icon-min" src="cloud://cloud1-8gc6wxi8302e19fd.636c-cloud1-8gc6wxi8302e19fd-1391310679/assets/radio.png"></image>
+            <text>{{nowPlayingVoice === item.url ? '播放中' : '嘱托' + (index+1)}}</text>
+          </view>
+        </scroll-view>
+
+        <!-- 分隔线 -->
+        <view class="guide-divider"></view>
+
+        <view class="guide-title-row-min" style="margin-top:10rpx;">
+          <text class="g-icon">🖼️</text><text class="g-txt">学习附件</text>
+        </view>
+        <view class="media-grid-locked-min">
+          <view class="m-preview-item-min" wx:for="{{activeTask.mediaList}}" wx:key="index" catchtap="handleMediaTap" data-url="{{item.url || item}}" data-type="{{item.type || 'image'}}">
+            <view class="v-play-layer-min" wx:if="{{item.type==='video'}}">▶</view>
+            <image src="{{item.url || item}}" mode="aspectFill" class="m-full-img"></image>
+          </view>
+        </view>
+      </view>
+
+      <!-- 作业清单 -->
+      <view class="checklist-v2-tight">
+        <view class="list-title-v2">🚩 作业明细</view>
+        <view class="task-unit-card" wx:for="{{activeTask.items}}" wx:key="index">
+          <view class="task-check-circle {{item.done ? 'checked' : ''}}" bindtap="toggleItem" data-index="{{index}}">
+            <text wx:if="{{item.done}}">✓</text>
+          </view>
+          <view class="task-main-info">
+            <view class="task-top-flex">
+              <text class="task-text-main {{item.done ? 'strike' : ''}}">{{item.text}}</text>
+              <view class="task-pts-badge-fix">{{item.points}}分</view>
+            </view>
+            <!-- 💡 改进后的存证展示区：照片 + 最后的拍照小方块 -->
+            <view class="task-op-bottom" wx:if="{{item.done}}">
+              <view class="proof-thumbs-row">
+                <!-- 1. 已拍照片缩略图 -->
+                <image 
+                  class="p-thumb" 
+                  wx:for="{{item.proofs}}" 
+                  wx:for-item="imgUrl" 
+                  wx:key="*this" 
+                  src="{{imgUrl}}" 
+                  mode="aspectFill" 
+                  lazy-load="{{true}}"
+                  catchtap="handleMediaTap" 
+                  data-url="{{imgUrl}}" 
+                  data-type="image">
+                </image>
+                
+                <!-- 2. 排在最后的拍照方块 (只有图片少于9张才显示) -->
+                <view class="p-add-tile" bindtap="uploadProof" data-index="{{index}}" wx:if="{{!item.proofs || item.proofs.length < 9}}">
+                  <text class="p-add-icon">📸</text>
+                  <text class="p-add-txt">存证</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="bottom-padding-gap"></view>
+    </view>
+  </view>
+  <!-- 💡 绑定弹窗：手绘感设计 -->
+  <!-- 💡 绑定弹窗：已补全学号字段 -->
+  <view class="modal-mask" wx:if="{{showBindModal}}" bindtap="closeBind">
+    <view class="pop-card ani-float" catchtap="stopBubble">
+      <view class="pop-seal {{bindType==='family'?'red':'blue'}}">{{bindType==='family'?'FAMILY':'CLASS'}}</view>
+      <text class="pop-t">🔑 加入{{bindType==='family'?'家庭':'班级'}}</text>
+      
+      <input class="pop-i" placeholder="输入 ID" model:value="{{passcode}}" maxlength="8" />
+      
+      <block wx:if="{{bindType==='class'}}">
+        <input class="pop-i" placeholder="真实姓名" model:value="{{studentName}}" />
+        <!-- 💡 新增：学号字段 -->
+        <input class="pop-i" placeholder="学号 (选填)" model:value="{{studentNo}}" />
+      </block>
+
+      <view class="pop-btn" bindtap="submitBind">确认申请</view>
+    </view>
+  </view>
+</view>

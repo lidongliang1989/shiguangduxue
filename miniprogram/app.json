@@ -1,0 +1,25 @@
+{
+  "pages": [
+    "pages/index",
+    "pages/parent",
+    "pages/student",
+    "pages/task-edit",
+    "pages/bind",
+    "pages/teacher",
+    "pages/task-edit-class"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FDF7ED",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "拾光督学作业管家",
+    "resizable": true
+  },
+  "pageOrientation": "auto",
+  "permission": {
+    "scope.record": {
+      "desc": "我们需要麦克风权限来录制您的嘱托语音"
+    }
+  },
+  "__usePrivacyCheck__": true,
+  "sitemapLocation": "sitemap.json"
+}
